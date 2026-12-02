@@ -33,7 +33,7 @@ const S = {
     karaoke: 'Karaoke', removeVocals: 'No vocals', separating: 'Separating… {n}%',
     speed: 'Speed', autoNext: 'Auto-play next', loop: 'Loop', subtitles: 'Subtitles', searchPh: 'Search videos',
     adding: 'Adding…', online: 'YouTube · online', dlFailed: 'Download failed', preparing: 'Preparing…',
-    retry: 'Try again', forget: 'Forget this computer', connectedTo: 'Connected to {n}', notConnected: 'Not connected',
+    retry: 'Try again', forget: 'Forget this computer', rename: 'Rename', renameQ: 'A name for this computer (on this phone). Leave it empty to use the computer’s own name.', connectedTo: 'Connected to {n}', notConnected: 'Not connected',
     viaRelay: 'through a relay', appClosed: '{a} isn’t open', appClosedTitle: '{a} isn’t open on {n}',
     appClosedText: 'Open it on the computer.',
     waitingTitle: 'Waiting for {n}…', waitingText: 'Turn the phone remote on in Ma3madan Play or Ma3madan PPT.',
@@ -49,6 +49,16 @@ const S = {
     notes: 'Notes', noNotes: 'No notes on this slide', sections: 'Sections', slides: '{n} slides', oneSlide: '1 slide',
     presentations: 'Presentations', nextSlide: 'Next', openNow: 'Open', untitled: 'Untitled section', tapHint: 'Tap the slide to click on it',
     animStep: 'Animation {a} of {b}', endOfShow: 'End of the show',
+    blackBand: 'The audience sees black (moving on turns it off)', clickOffHint: 'A tap on the slide does nothing now (swipe still moves).',
+    partShow: 'Show', program: 'Program', programEmpty: 'Add presentations to the program on the computer (+ in Recent).',
+    reconnecting: 'Connection lost: reconnecting…', notSent: 'Not sent: not connected',
+    clickMode: 'Click on slide', clickHint: 'Swipe the slide to move. Turn on “Click on slide” to press links or videos on it.', clickOnHint: 'A tap on the slide clicks it on the projector.',
+    holdEnd: 'Hold to end', holdHint: 'Press and hold “Hold to end” to end the show',
+    previewTag: 'Only looking', previewHint: 'The screen doesn’t change until you show it.', loadingDeck: 'Loading its sections…',
+    resumeAt: 'Continue from {n}', cancel: 'Cancel', showIt: 'Show it', showSlides: 'Show its slides',
+    replaceTitle: 'Another presentation is showing', replaceQ: '“{a}” is on the screen now. Show “{b}” instead?',
+    startTitle: 'Show it?', startAtQ: 'Show “{name}” from slide {n}?',
+    leaveNamed: 'Leave “{name}”', backTo: 'Back to {name}', onScreen: 'On screen', upNext: 'Next',
   },
   ar: {
     standby: 'شاشة الانتظار', freeze: 'تثبيت', stop: 'إيقاف', lyrics: 'الكلمات', hide: 'إخفاء', marks: 'نقاط الفيديو', addHere: '+ هنا',
@@ -75,7 +85,7 @@ const S = {
     karaoke: 'كاريوكي', removeVocals: 'إزالة الصوت', separating: 'جارٍ الفصل… {n}%',
     speed: 'السرعة', autoNext: 'تشغيل التالي تلقائيًا', loop: 'تكرار', subtitles: 'الترجمة', searchPh: 'ابحث في الفيديوهات',
     adding: 'جارٍ الإضافة…', online: 'يوتيوب · أونلاين', dlFailed: 'فشل التحميل', preparing: 'جارٍ التجهيز…',
-    retry: 'حاول مرة أخرى', forget: 'نسيان هذا الكمبيوتر', connectedTo: 'متصل بـ {n}', notConnected: 'غير متصل',
+    retry: 'حاول مرة أخرى', forget: 'نسيان هذا الكمبيوتر', rename: 'تغيير الاسم', renameQ: 'اسم لهذا الكمبيوتر (على هذا الموبايل). اتركه فارغًا لاستخدام اسم الكمبيوتر نفسه.', connectedTo: 'متصل بـ {n}', notConnected: 'غير متصل',
     viaRelay: 'عبر وسيط', appClosed: '{a} غير مفتوح', appClosedTitle: '{a} غير مفتوح على {n}',
     appClosedText: 'افتحه على الكمبيوتر.',
     waitingTitle: 'في انتظار {n}…', waitingText: 'شغّل ريموت الموبايل في «معمدان بلاي» أو «معمدان بي بي تي».',
@@ -88,8 +98,18 @@ const S = {
     noDeck: 'افتح عرضًا على الكمبيوتر، أو اختر واحدًا بالأسفل.',
     slideOf: 'شريحة {n} من {c}', black: 'أسود', white: 'أبيض', end: 'إنهاء العرض', startShow: 'ابدأ', fromStart: 'من البداية',
     notes: 'الملاحظات', noNotes: 'لا توجد ملاحظات لهذه الشريحة', sections: 'الأقسام', slides: '{n} شريحة', oneSlide: 'شريحة واحدة',
-    presentations: 'العروض', nextSlide: 'التالي', openNow: 'فتح', untitled: 'قسم بدون اسم', tapHint: 'اضغط على الشريحة للضغط عليها',
+    presentations: 'العروض', nextSlide: 'التالي', openNow: 'فتح', untitled: 'قسم بدون اسم', tapHint: 'المس الشريحة لتضغط عليها في البروجكتور',
     animStep: 'حركة {a} من {b}', endOfShow: 'نهاية العرض',
+    blackBand: 'الحضور يرون شاشة سوداء (الانتقال يلغيها)', clickOffHint: 'الضغط على الشريحة لا يفعل شيئًا الآن (السحب ما زال يتنقل).',
+    partShow: 'العرض', program: 'البرنامج', programEmpty: 'أضف العروض إلى البرنامج من الكمبيوتر (زر + في «الأخيرة»).',
+    reconnecting: 'انقطع الاتصال: جارٍ إعادة الاتصال…', notSent: 'لم يُرسل: غير متصل',
+    clickMode: 'الضغط على الشريحة', clickHint: 'اسحب الشريحة للتنقل. فعّل «الضغط على الشريحة» لتضغط على الروابط أو الفيديوهات فيها.', clickOnHint: 'الضغط على الشريحة يضغط عليها في البروجكتور.',
+    holdEnd: 'اضغط مطولًا للإنهاء', holdHint: 'اضغط مطولًا على «اضغط مطولًا للإنهاء» لإنهاء العرض',
+    previewTag: 'معاينة فقط', previewHint: 'الشاشة لن تتغير حتى تعرضه.', loadingDeck: 'جارٍ تحميل الأقسام…',
+    resumeAt: 'أكمل من {n}', cancel: 'إلغاء', showIt: 'اعرضه', showSlides: 'إظهار الشرائح',
+    replaceTitle: 'هناك عرض آخر على الشاشة', replaceQ: '«{a}» على الشاشة الآن. عرض «{b}» بدلًا منه؟',
+    startTitle: 'عرضه؟', startAtQ: 'عرض «{name}» من شريحة {n}؟',
+    leaveNamed: 'خروج من «{name}»', backTo: 'رجوع إلى {name}', onScreen: 'على الشاشة', upNext: 'التالي',
   },
 };
 let lang = /^ar\b/i.test(navigator.language) ? 'ar' : 'en';
@@ -149,8 +169,10 @@ function linkClose() {
 const shownTab = () => (link.state === 'connected' ? currentTab : 'play');
 function renderShell() {
   const linked = link.state === 'connected';
-  document.querySelector('.tabs').hidden = !linked;
-  document.body.classList.toggle('no-tabs', !linked);
+  // Play / PPT is switched in the top bar (no bar at the bottom).
+  $('appSwitch').hidden = !linked;
+  document.querySelector('header').classList.toggle('linked', linked);
+  document.body.classList.add('no-tabs');
   $('tab-play').hidden = shownTab() !== 'play';
   $('tab-slides').hidden = shownTab() !== 'ppt';
 }
@@ -221,6 +243,9 @@ async function dial(target, { quiet = false } = {}) {
             // The computer isn't there (off, or the remote is off): wait here, it may come.
             if (!m.online && !remoteSet) setLinkState('offline');
             else if (m.online && link.state === 'offline') dial(target, { quiet: true });
+            // The computer came back with a new connection while this offer waited on its old,
+            // dead one (its network dropped): ask again now, not after the time-out.
+            else if (!first && m.online && link.state === 'connecting' && !remoteSet) dial(target, { quiet: true });
             // Connected, and the computer's room has a new holder (the other app took the link
             // over, or the app restarted): the old connection is gone, connect to the new one now.
             // (Only if the connection really is gone: the same app may just have reconnected.)
@@ -241,7 +266,8 @@ async function dial(target, { quiet = false } = {}) {
           if (key && m.box) { try { body = await MaLink.unseal(key, m.box); } catch { return; } }
           if (body.type === 'answer' && typeof body.sdp === 'string' && !remoteSet) {
             remoteSet = true;
-            if (body.name && body.name !== c.name) { c.name = body.name; if (!c.temp) saveComputers(); }
+            if (body.name) c.own = body.name;
+            if (body.name && body.name !== c.name && !c.renamed) { c.name = body.name; if (!c.temp) saveComputers(); }
             await pc.setRemoteDescription({ type: 'answer', sdp: body.sdp });
             for (const x of early.splice(0)) pc.addIceCandidate(x).catch(() => {});
             if (target.nearby) {
@@ -307,7 +333,8 @@ function wireChannels(ctl, img, c, target, my) {
     if (m.type === 'pong') return;
     if (m.type === 'paired' && typeof m.key === 'string' && typeof m.deviceId === 'string') {
       // Trusted: this phone's own key for this computer, kept from now on.
-      const known = { hostId: m.hostId || c.hostId, deviceId: m.deviceId, key: m.key, name: m.name || c.name, at: Date.now() };
+      const old = computers.find(x => x.hostId === (m.hostId || c.hostId));
+      const known = { hostId: m.hostId || c.hostId, deviceId: m.deviceId, key: m.key, name: old?.renamed ? old.name : m.name || c.name, own: m.name || c.own, renamed: !!old?.renamed, at: Date.now() };
       computers = [known, ...computers.filter(x => x.hostId !== known.hostId)];
       saveComputers();
       try { localStorage.removeItem('laptops'); localStorage.removeItem('laptops-ppt'); } catch {}
@@ -319,13 +346,14 @@ function wireChannels(ctl, img, c, target, my) {
     if (m.type === 'denied') { setLinkState('denied'); linkClose(); return; }
     if (m.type === 'hello') {
       link.apps = Array.isArray(m.apps) ? m.apps : [];
-      if (m.name && link.current) link.current.name = m.name;
+      if (m.name && link.current) { link.current.own = m.name; if (!link.current.renamed) link.current.name = m.name; }
       if (ready) connected();
       return;
     }
     if (m.type === 'apps') { link.apps = Array.isArray(m.apps) ? m.apps : []; renderShell(); for (const v of Object.values(conns)) v.render(); return; }
     if (m.type === 'state' && conns[m.app]) conns[m.app].onState(m.state);
     else if (m.type === 'thumb' && conns[m.app]) arrived(m);
+    else if (m.type === 'deck' && conns[m.app]?.onDeck) conns[m.app].onDeck(m);
   };
   const whole = MaLink.assembler();
   // Only real pictures are shown (nothing else can slip into the page through them).
@@ -363,6 +391,19 @@ setInterval(() => {
   linkSend({ type: 'ping' });
   if (!LAN && Date.now() - link.lastHeard > 9000 && link.current && !link.current.temp) dial({ computer: link.current }, { quiet: true });
 }, 4000);
+// A name of the user's own for a computer ("DESKTOP-4F7K2" → "Church laptop"), kept on this phone only.
+function renameComputer(c) {
+  if (!c) return;
+  const v = prompt(t('renameQ'), c.name);
+  if (v == null) return;
+  const name = v.trim().slice(0, 40);
+  if (name) { c.name = name; c.renamed = true; } else { c.renamed = false; if (c.own) c.name = c.own; }
+  for (const x of computers) if (x.hostId === c.hostId && x !== c) { x.name = c.name; x.renamed = c.renamed; }
+  if (link.current?.hostId === c.hostId) { link.current.name = c.name; link.current.renamed = c.renamed; }
+  saveComputers();
+  renderShell();
+  for (const v of Object.values(conns)) v.render();
+}
 function forgetComputer(c) {
   if (!c || !confirm(t('forgetQ', { n: c.name }))) return;
   computers = computers.filter(x => x !== c && x.hostId !== c.hostId);
@@ -449,6 +490,7 @@ function makeConn(kind, { onState, onThumb, failedText, pairTitle }) {
         break;
     }
     if (visible()) { renderStatus(); renderInstall(); }
+    if (kind === 'ppt' && typeof keepAwake === 'function') keepAwake();
   };
   c.renderLaptops = () => {
     const box = q('laptops');
@@ -456,10 +498,11 @@ function makeConn(kind, { onState, onThumb, failedText, pairTitle }) {
     const cur = link.current;
     box.innerHTML = computers.map((l, i) => {
       const on = cur && l.hostId === cur.hostId;
-      return `<button data-i="${i}" class="${on ? 'on' : ''}"><svg><use href="#i-laptop"/></svg><span dir="auto">${esc(l.name)}</span>${on ? `<i class="more" data-more="${i}" aria-label="${esc(t('forget'))}">⋯</i>` : ''}</button>`;
+      return `<button data-i="${i}" class="${on ? 'on' : ''}"><svg><use href="#i-laptop"/></svg><span dir="auto">${esc(l.name)}</span>${on ? `<i class="ren" data-ren="${i}" aria-label="${esc(t('rename'))}">✎</i><i class="more" data-more="${i}" aria-label="${esc(t('forget'))}">⋯</i>` : ''}</button>`;
     }).join('') + `<button class="add" data-add>+ ${esc(t('addComputer'))}</button>`;
     for (const b of box.querySelectorAll('button[data-i]')) b.onclick = e => {
       const l = computers[Number(b.dataset.i)];
+      if (e.target.closest('[data-ren]')) { renameComputer(l); return; }
       if (e.target.closest('[data-more]')) { forgetComputer(l); return; }
       if (!(link.current?.hostId === l.hostId && link.state === 'connected')) dial({ computer: l });
     };
@@ -640,13 +683,87 @@ $('seek').addEventListener('change', e => {
 setInterval(tickTime, 250);
 
 // ---------- Ma3madan PPT: the PowerPoint remote ----------
+// One page. At the top, always in sight: the show (the slide on the projector, where it is,
+// back/next, black/white/end). Under it the notes and the sections; the program, the recents and
+// the lists come from the side. Looking at another presentation (a "preview") never changes the
+// screen; showing it is a button, with a question when another one is on.
 let pst = {}, pat = 0;
 const pthumbs = new Map(); // "n|size|path:version" → data URL (null while asked for)
-const openSecs = new Set(); // sections opened in the list
-const openGroups = new Set(['open']);
+const openSecs = new Set(); // sections opened ("path|index")
+const openGroups = new Set(['program', 'open']);
+const caps = k => (pst.caps || []).includes(k); // what this computer's version can do
+let lastMove = 0;
 function psend(cmd) {
-  if (conns.ppt.send({ type: 'cmd', cmd }) && navigator.vibrate) navigator.vibrate(12);
+  // Back and next: one move per tap, however quick a double tap (the second is dropped).
+  if (cmd.action === 'next' || cmd.action === 'prev') { if (Date.now() - lastMove < 250) return false; lastMove = Date.now(); }
+  const ok = conns.ppt.send({ type: 'cmd', cmd });
+  if (navigator.vibrate) navigator.vibrate(ok ? 12 : [40, 60, 40]);
+  if (!ok) flashLost(t('notSent'));
+  return ok;
 }
+// A question before the audience sees something else (a sheet at the bottom: Cancel / yes).
+function ask(title, text, yes, run) {
+  $('pAskTitle').textContent = title;
+  $('pAskText').textContent = text;
+  $('pAskYes').textContent = yes;
+  $('pAsk').hidden = false;
+  $('pAskYes').onclick = () => { $('pAsk').hidden = true; run(); };
+}
+$('pAskNo').onclick = () => { $('pAsk').hidden = true; };
+$('pAsk').addEventListener('click', e => { if (e.target === $('pAsk')) $('pAsk').hidden = true; });
+// Put a presentation on the screen from slide n (asks first when another one is showing, or
+// always when `always`: a tap on a slide of one that isn't showing).
+function startDeck(path, name, n, always) {
+  const s = showOf();
+  const go = () => { psend({ action: 'start', path, n }); pview = null; renderPpt(); scrollTo(0, 0); };
+  if (s && s.path !== path) ask(t('replaceTitle'), t('replaceQ', { a: liveName(), b: name }), t('showIt'), go);
+  else if (always) ask(t('startTitle'), t('startAtQ', { name, n }), t('showIt'), go);
+  else go();
+}
+const liveName = () => (pst.deck && showOf() && pst.deck.path === showOf().path ? pst.deck.name : (pst.program || pst.open || []).find(x => x.path === showOf()?.path)?.name || '');
+
+// Looking at a presentation that isn't on the screen: its sections come from the computer to this
+// phone only (computers without that just offer to show it).
+let pview = null; // { path, name, slide, deck }
+// A tap on the slide clicks it on the projector (links, buttons, videos). The small hand in the
+// bar under the slide turns that off and on.
+let clickMode = true;
+function previewDeck(it) {
+  closeDrawer();
+  if (showOf() && it.path === showOf().path) { pview = null; renderPpt(); return; }
+  pview = { path: it.path, name: it.name, slide: it.slide || 1, deck: pst.deck && pst.deck.path === it.path ? pst.deck : null };
+  if (!pview.deck && caps('preview')) conns.ppt.send({ type: 'deck', path: it.path });
+  renderPpt();
+  setTimeout(() => $('pPreview').scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
+}
+const openDrawer = () => { renderPptDecks(); $('pDrawer').hidden = false; };
+const closeDrawer = () => { $('pDrawer').hidden = true; };
+$('pProgBtn').onclick = openDrawer;
+$('pDrawerClose').onclick = closeDrawer;
+$('pDrawer').addEventListener('click', e => { if (e.target === $('pDrawer')) closeDrawer(); });
+
+// ---------- the connection dropped: say so, over the remote ----------
+let lostNote = '', lostNoteTimer;
+function flashLost(text) { lostNote = text; clearTimeout(lostNoteTimer); lostNoteTimer = setTimeout(() => { lostNote = ''; renderLost(); }, 2500); renderLost(); }
+function renderLost() {
+  const gone = link.state === 'connected' && !LAN && (!link.ctl || link.ctl.readyState !== 'open' || Date.now() - link.lastHeard > 9500);
+  const on = (gone || !!lostNote) && shownTab() === 'ppt';
+  $('pLost').hidden = !on;
+  $('pLost').querySelector('span').textContent = gone ? t('reconnecting') : lostNote;
+  document.body.classList.toggle('plost-on', on && gone);
+}
+setInterval(renderLost, 700);
+
+// ---------- the phone's screen stays on while it's the remote ----------
+let wakeLock = null;
+async function keepAwake() {
+  const want = link.state === 'connected' && shownTab() === 'ppt' && document.visibilityState === 'visible';
+  if (want && !wakeLock && navigator.wakeLock) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch {}
+  } else if (!want && wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
+}
+document.addEventListener('visibilitychange', keepAwake);
+setInterval(keepAwake, 5000);
 // Slide pictures come over the connection once each; the version changes with the file.
 function pthumb(n, size, deck = pst.deck) {
   if (!deck || n > (deck.ready || 0)) return null;
@@ -656,31 +773,43 @@ function pthumb(n, size, deck = pst.deck) {
   if (conns.ppt.send({ type: 'thumb', id, v: deck.v })) pthumbs.set(k, null);
   return null;
 }
+// The computer also sends a picture of the projector whenever it changes ("live|slide|click|path"):
+// the slide with its animations as far as they've gone. The newest one of the slide on the screen shows.
+let liveShot = null;
 function pptThumbArrived(m) {
+  if (m.id.startsWith('live|')) {
+    const [, slide, click, ...path] = m.id.split('|');
+    if (!liveShot || m.v >= liveShot.v) liveShot = { slide: Number(slide), click: Number(click), path: path.join('|'), v: m.v, data: m.data };
+    renderPpt();
+    return;
+  }
   pthumbs.set(m.id + ':' + m.v, m.data);
   for (const el of document.querySelectorAll(`[data-th="${CSS.escape(m.id)}"]`)) el.style.backgroundImage = `url('${m.data}')`;
   if ($('pSlideImg').dataset.id === m.id) $('pSlideImg').src = m.data;
 }
 
 const showOf = () => (pst.show?.running ? pst.show : null);
-let fullEndTimer = null;
 function renderPpt() {
   if (pst.lang && pst.lang !== lang && currentTab === 'ppt') setLang(pst.lang);
   const s = showOf(), d = pst.deck;
   // The slide on the projector (or, before the show, the presentation on the computer's screen).
   const live = s && d && d.path === s.path;
+  // PowerPoint's black (moving on clears it): this phone still shows the slide, with a band.
+  const black = !!live && s.state === 3;
   $('pDeck').textContent = d ? d.name : t('notPresenting');
   const st2 = $('pStatus');
   st2.className = 'status' + (live ? (s.state === 3 || s.state === 4 ? ' standby' : ' live') : '');
   st2.textContent = live ? (s.state === 3 ? t('blackOn') : s.state === 4 ? t('whiteOn') : t('presenting')) : t('notPresenting');
+  $('pBlackBand').hidden = !black;
   const n = live ? s.slide : 1;
   const box = $('pSlide');
   if (d) box.style.setProperty('--r', String(d.ratio));
   box.classList.toggle('live', !!live);
-  box.classList.toggle('dark', !!live && s.state === 3);
   box.classList.toggle('light', !!live && s.state === 4);
   const img = $('pSlideImg');
-  if (d && n) {
+  const shot = live && s.state !== 3 && s.state !== 4 && liveShot && liveShot.path === s.path && liveShot.slide === s.slide ? liveShot.data : null; // the newest picture of this slide (it is what the projector shows)
+  if (shot) { img.dataset.id = 'live'; if (img.src !== shot) img.src = shot; }
+  else if (d && n) {
     const id = `${n}|big|${d.path}`;
     img.dataset.id = id;
     const data = pthumb(n, 'big');
@@ -689,44 +818,64 @@ function renderPpt() {
   $('pEmpty').hidden = !!d;
   const secs = d?.sections || [];
   const sec = live ? secs.find(x => n >= x.first && n < x.first + x.count) : null;
-  $('pPos').textContent = live ? t('slideOf', { n: s.slide, c: s.count }) : d ? t('slides', { n: d.slides.length }) : '';
-  $('pSec').textContent = sec?.name || '';
-  $('pStep').textContent = live && s.clicks ? t('animStep', { a: s.click, b: s.clicks }) : '';
-  $('pHint').hidden = !live;
+  $('pStagePos').textContent = live ? `${s.slide} / ${s.count}` + (s.clicks ? ` · ✦${s.click}/${s.clicks}` : '') : '';
+  $('pStageSec').textContent = sec?.name || '';
+  $('pClickMode').hidden = !live;
+  $('pClickMode').setAttribute('aria-pressed', String(clickMode));
+  $('pClickMode').title = clickMode ? t('clickOnHint') : t('clickHint');
+  // The way back: out of a custom show, or to the presentation a link came from.
+  const chain = pst.chain || [];
+  const back = !live || !caps('back') ? '' : pst.named ? t('leaveNamed', { name: pst.named }) : chain.length ? t('backTo', { name: chain[chain.length - 1].name }) : '';
+  $('pChain').hidden = !back;
+  $('pChain').querySelector('span').textContent = back;
   // Buttons
   $('pPlayRow').hidden = !live;
   $('pStartRow').hidden = !!live || !d;
-  $('pBlackBtn').classList.toggle('on', !!live && s.state === 3);
-  $('pWhiteBtn').classList.toggle('on', !!live && s.state === 4);
   $('pControls').hidden = !live;
+  $('pBlackBtn').classList.toggle('on', black);
+  $('pWhiteBtn').classList.toggle('on', !!live && s.state === 4);
   // Notes
   $('pNotesBox').hidden = !live;
+  $('pNotesBox').classList.toggle('closed', !store.get('pnotesOpen', true));
   $('pNotes').textContent = pst.notes || t('noNotes');
   $('pNotes').classList.toggle('empty', !pst.notes);
   // The next slide's big picture comes ahead, so moving on shows it at once.
   if (live && n < d.slides.length) pthumb(n + 1, 'big');
-  $('pFullPos').textContent = live ? `${s.slide} / ${s.count}` : '';
-  $('pStagePos').textContent = live ? t('slideOf', { n: s.slide, c: s.count }) : '';
-  $('pStageSec').textContent = sec?.name || '';
-  // Full screen closes by itself only when the show has really ended (PowerPoint reports a
-  // moment between slides that looks like "not running"); else only ✕ or Back close it.
-  clearTimeout(fullEndTimer);
-  if (!live && document.body.classList.contains('pfull')) fullEndTimer = setTimeout(() => { if (!showOf()) setFull(false); }, 2000);
-  renderPptSections(d, live ? n : 0);
-  renderPptDecks();
+  renderPptSections();
+  if (!$('pDrawer').hidden) renderPptDecks();
   renderStatus();
   tickPptTimer();
+  setTimeout(measureHeader, 0);
 }
 
-function renderPptSections(d, cur) {
+// ---------- the sections: the one on the screen, or one looked at ----------
+// A section's name: go there (on the screen), or open it (looked at). The arrow opens its slides.
+// A slide: go there, or show that presentation from it (after a question).
+function renderPptSections() {
+  const s = showOf();
+  const liveDeck = s && pst.deck && pst.deck.path === s.path ? pst.deck : null;
+  // Not showing anything: the presentation on the computer's screen counts as looked at.
+  const view = pview || (!liveDeck && pst.deck ? { path: pst.deck.path, name: pst.deck.name, slide: resumeOf(pst.deck.path), deck: pst.deck } : null);
+  const d = view ? view.deck : liveDeck;
+  const live = !view && !!liveDeck;
+  const cur = live ? s.slide : 0;
+  // The question card when looking at one that isn't on the screen.
+  $('pPreview').hidden = !view;
+  if (view) {
+    $('pPreviewName').textContent = view.name;
+    $('pPreviewClose').hidden = !pview;
+    $('pPreviewResume').hidden = !(view.slide > 1);
+    $('pPreviewResume').querySelector('span').textContent = t('resumeAt', { n: view.slide });
+    $('pPreviewResume').onclick = () => startDeck(view.path, view.name, view.slide);
+    $('pPreviewStart').onclick = () => startDeck(view.path, view.name, 1);
+  }
+  $('pSectionsDeck').textContent = d ? d.name : '';
   const box = $('pSections');
-  $('pSectionsHead').hidden = !d;
-  if (!d) { box.innerHTML = ''; box.dataset.key = ''; return; }
+  if (!d) { box.innerHTML = view && caps('preview') ? `<p class="phint">${esc(t('loadingDeck'))}</p>` : !view ? `<p class="phint">${esc(t('noDeck'))}</p>` : ''; box.dataset.key = ''; return; }
   const secs = d.sections.length ? d.sections : [{ name: '', first: 1, count: d.slides.length }];
-  const key = JSON.stringify([d.path, d.v, d.ready, secs, cur, [...openSecs], showOf()?.path]);
+  const key = JSON.stringify([d.path, d.v, d.ready, secs, cur, live, [...openSecs], lang]);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
-  const live = showOf() && showOf().path === d.path;
   box.innerHTML = secs.map((sec, i) => {
     const k = d.path + '|' + i;
     const here = cur >= sec.first && cur < sec.first + sec.count;
@@ -740,42 +889,42 @@ function renderPptSections(d, cur) {
       }
     }
     return `<div class="psec ${open ? 'open' : ''} ${here ? 'here' : ''}">
-      ${secs.length > 1 || sec.name ? `<button class="psec-head" data-k="${esc(k)}"><svg class="caret"><use href="#i-caret"/></svg><b dir="auto">${esc(sec.name || t('untitled'))}</b><small>${esc(sec.count === 1 ? t('oneSlide') : t('slides', { n: sec.count }))}</small>
-        <span class="go" data-go="${sec.first}"><svg><use href="#i-play"/></svg></span></button>` : ''}
+      ${secs.length > 1 || sec.name ? `<div class="psec-row"><button class="psec-caret" data-k="${esc(k)}" aria-label="${esc(t('showSlides'))}"><svg class="caret"><use href="#i-caret"/></svg></button><button class="psec-head" data-k="${esc(k)}" data-first="${sec.first}"><b dir="auto">${esc(sec.name || t('untitled'))}</b><small>${esc(sec.count === 1 ? t('oneSlide') : t('slides', { n: sec.count }))}</small>${live ? `<span class="go"><svg><use href="#i-play"/></svg></span>` : ''}</button></div>` : ''}
       ${open ? `<div class="pslides" style="--r:${d.ratio}">${slides}</div>` : ''}
     </div>`;
   }).join('');
-  for (const h of box.querySelectorAll('.psec-head')) h.onclick = e => {
-    const go = e.target.closest('[data-go]');
-    if (go) { psend(live ? { action: 'go', n: Number(go.dataset.go) } : { action: 'go', n: Number(go.dataset.go), path: d.path }); return; }
-    openSecs.has(h.dataset.k) ? openSecs.delete(h.dataset.k) : openSecs.add(h.dataset.k);
-    renderPpt();
-  };
-  for (const b of box.querySelectorAll('.pslide')) b.onclick = () => psend(live ? { action: 'go', n: Number(b.dataset.n) } : { action: 'go', n: Number(b.dataset.n), path: d.path });
+  const toggle = k => { openSecs.has(k) ? openSecs.delete(k) : openSecs.add(k); renderPpt(); };
+  for (const b of box.querySelectorAll('.psec-caret')) b.onclick = () => toggle(b.dataset.k);
+  for (const h of box.querySelectorAll('.psec-head')) h.onclick = () => (live ? psend({ action: 'go', n: Number(h.dataset.first) }) : toggle(h.dataset.k));
+  for (const b of box.querySelectorAll('.pslide')) b.onclick = () => (live ? psend({ action: 'go', n: Number(b.dataset.n) }) : startDeck(d.path, d.name, Number(b.dataset.n), true));
 }
+// Where a presentation was left on the computer (to continue from there).
+const resumeOf = p => [...(pst.program || []), ...(pst.recents || [])].find(x => x.path === p)?.slide || 1;
 
+// ---------- the program, the recents, the lists (the side drawer) ----------
+// A tap looks at a presentation (its sections, under the show); showing it is the button there.
 function renderPptDecks() {
   const box = $('pDecks');
   const groups = [];
-  if (pst.open?.length) groups.push({ id: 'open', name: t('presentations'), items: pst.open });
+  if (caps('program')) groups.push({ id: 'program', name: t('program'), items: pst.program || [], order: true, empty: t('programEmpty') });
+  else if (pst.open?.length) groups.push({ id: 'open', name: t('presentations'), items: pst.open });
   if (pst.recents?.length) groups.push({ id: 'recents', name: t('recents'), items: pst.recents });
   for (const [i, l] of (pst.lists || []).entries()) groups.push({ id: 'list' + i, name: l.name, items: l.items });
-  const key = JSON.stringify([groups, [...openGroups], pst.active, showOf()?.path]);
+  const livePath = showOf()?.path;
+  const key = JSON.stringify([groups, [...openGroups], livePath, pst.upNext, lang]);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
-  const livePath = showOf()?.path;
   box.innerHTML = groups.map(g => {
     const open = openGroups.has(g.id);
     return `<div class="pgroup ${open ? 'open' : ''}"><button class="pgroup-head" data-g="${g.id}"><svg class="caret"><use href="#i-caret"/></svg><b dir="auto">${esc(g.name)}</b><small>${g.items.length}</small></button>
-      ${open ? `<ul>${g.items.map(it => `<li class="${it.path === livePath ? 'playing' : it.path === pst.active ? 'active' : ''}" data-path="${esc(it.path)}"><svg><use href="#i-slides"/></svg><span class="t" dir="auto">${esc(it.name)}</span>
-        <button class="pstart" data-start="${esc(it.path)}" aria-label="${esc(t('startShow'))}"><svg><use href="#i-play"/></svg></button></li>`).join('')}</ul>` : ''}</div>`;
+      ${open ? (g.items.length ? `<ul>${g.items.map((it, i) => `<li class="${it.path === livePath ? 'playing' : ''}" data-g="${g.id}" data-i="${i}">${g.order ? `<span class="ord">${i + 1}</span>` : '<svg><use href="#i-slides"/></svg>'}<span class="t" dir="auto">${esc(it.name)}</span>${it.path === livePath ? `<span class="tag">${esc(t('onScreen'))}</span>` : it.path === pst.upNext ? `<span class="nextup">${esc(t('upNext'))}</span>` : ''}<svg class="caret"><use href="#i-caret"/></svg></li>`).join('')}</ul>`
+        : `<p class="phint" style="padding:0 14px 12px">${esc(g.empty || '')}</p>`) : ''}</div>`;
   }).join('');
-  for (const h of box.querySelectorAll('.pgroup-head')) h.onclick = () => { openGroups.has(h.dataset.g) ? openGroups.delete(h.dataset.g) : openGroups.add(h.dataset.g); renderPpt(); };
-  for (const li of box.querySelectorAll('li')) li.onclick = e => {
-    const st0 = e.target.closest('[data-start]');
-    psend(st0 ? { action: 'start', path: st0.dataset.start, n: 1 } : { action: 'open', path: li.dataset.path });
-  };
+  for (const h of box.querySelectorAll('.pgroup-head')) h.onclick = () => { openGroups.has(h.dataset.g) ? openGroups.delete(h.dataset.g) : openGroups.add(h.dataset.g); renderPptDecks(); };
+  for (const li of box.querySelectorAll('li')) li.onclick = () => previewDeck(groups.find(g => g.id === li.dataset.g).items[Number(li.dataset.i)]);
 }
+$('pPreviewClose').onclick = () => { pview = null; renderPpt(); };
+conns.ppt.onDeck = m => { if (pview && m.path === pview.path && m.deck && Array.isArray(m.deck.slides)) { pview.deck = m.deck; renderPpt(); } };
 
 // The show's timer, counted here between updates.
 function tickPptTimer() {
@@ -788,17 +937,13 @@ function tickPptTimer() {
 }
 setInterval(tickPptTimer, 500);
 
-// Tap on the slide: the same spot on the projector (links, buttons, videos, triggers).
-// Swipe left or right on the slide: next or back. A tap stays a click on the projector.
+// Swipe left or right on the slide: next or back. A tap clicks it on the projector.
 let touch = null, swiped = 0;
-// Full screen with the phone upright, the slide is turned sideways (body.rot): finger positions
-// are turned back into the slide's own directions.
-const turned = () => document.body.classList.contains('rot');
-// The slide may be turned twice: full screen on an upright phone (+90°), and the whole app turned
-// back when the phone is held sideways (−angle). Finger positions are turned back into the slide.
+// The whole app may be turned back when the phone is held sideways (−angle): finger positions are
+// turned back into the slide's own directions.
 function onSlide(x, y) {
   const el = $('pSlide'), b = el.getBoundingClientRect();
-  const deg = (turned() ? 90 : 0) - uprightAngle, t = deg * Math.PI / 180;
+  const deg = -uprightAngle, t = deg * Math.PI / 180;
   if (deg % 360 === 0) return { x: x - b.left, y: y - b.top, w: b.width, h: b.height };
   const w = el.offsetWidth, h = el.offsetHeight, dx = x - (b.left + b.width / 2), dy = y - (b.top + b.height / 2);
   return { x: dx * Math.cos(t) + dy * Math.sin(t) + w / 2, y: -dx * Math.sin(t) + dy * Math.cos(t) + h / 2, w, h };
@@ -809,16 +954,14 @@ $('pSlide').addEventListener('touchend', e => {
   const end = onSlide(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
   const dx = end.x - touch.x, dy = end.y - touch.y;
   touch = null;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = Date.now(); psend({ action: dx < 0 ? 'next' : 'prev' }); }
+  // Toward the end of the reading direction is "next" (left in English, right in Arabic).
+  const forward = document.documentElement.dir === 'rtl' ? dx > 0 : dx < 0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = Date.now(); psend({ action: forward ? 'next' : 'prev' }); }
 });
-// Full screen: only the slide. The phone's Back button (or ✕) brings the remote back.
-let fullBy = null, fullHistory = false;
-const isFull = () => document.body.classList.contains('pfull');
-const portrait = () => matchMedia('(orientation: portrait)').matches;
 // ---------- the app stays upright on the phone ----------
 // Browsers don't let a page lock the screen's orientation. So when a phone is held sideways (and
 // the browser turns the page), the whole app (#app) is turned back the other way: it stays upright
-// on the phone, clear of the phone's bars, and full screen always looks the same.
+// on the phone, clear of the phone's bars.
 let uprightAngle = 0;
 function screenAngle() {
   if (typeof store.get('test-angle', null) === 'number') return store.get('test-angle', 0); // tests
@@ -850,39 +993,12 @@ function applyUpright() {
   return { w, h };
 }
 function applyTurn() {
-  // Full screen on an upright phone: the slide turned sideways so it's wide and readable. Sized to
-  // the part of the screen really visible now (CSS's 100vh/100vw count the status and browser bars
-  // on some phones, which cut the turned slide's bottom off).
-  const up = applyUpright();
-  const vv = window.visualViewport, root = document.documentElement.style;
-  root.setProperty('--vw', (up ? up.w : Math.floor(vv?.width || innerWidth)) + 'px');
-  root.setProperty('--vh', (up ? up.h : Math.floor(vv?.height || innerHeight)) + 'px');
-  document.body.classList.toggle('rot', isFull() && (up ? true : portrait()));
+  applyUpright();
   setTimeout(measureHeader, 0);
 }
-function setFull(on, by = 'button') {
-  if (!!on === isFull()) return;
-  document.body.classList.toggle('pfull', !!on);
-  // The phone's top bar turns black to blend with the slide's background (hiding it needs the
-  // browser's own full screen, which shows its "drag to exit" message every time).
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', on ? '#000000' : '#0b1120');
-  if (on) {
-    fullBy = by;
-    // An entry in the history, so Back closes full screen instead of leaving the app.
-    // (The page fills the screen by itself: asking the browser for full screen would bring its
-    // "drag to exit full screen" message every time.)
-    if (!fullHistory) { history.pushState({ pfull: 1 }, ''); fullHistory = true; }
-  } else {
-    fullBy = null;
-    closeTree();
-    if (fullHistory) { fullHistory = false; if (history.state?.pfull) history.back(); }
-  }
-  applyTurn();
-}
-addEventListener('popstate', () => { if (fullHistory) { fullHistory = false; setFull(false); } });
 addEventListener('resize', applyTurn);
 // The app stays upright: the installed app is locked by its manifest; this asks the phone too
-// (some allow it without reinstalling). Full screen shows the slide sideways by itself.
+// (some allow it without reinstalling).
 const lockUpright = () => { try { screen.orientation?.lock?.('portrait').catch(() => {}); } catch {} };
 lockUpright();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lockUpright(); });
@@ -890,13 +1006,9 @@ window.visualViewport?.addEventListener('resize', applyTurn);
 screen.orientation?.addEventListener?.('change', () => setTimeout(applyTurn, 50));
 addEventListener('orientationchange', () => setTimeout(applyTurn, 50));
 applyTurn();
-$('pFullBtn').onclick = e => { e.stopPropagation(); setFull(true); };
-$('pFullClose').onclick = e => { e.stopPropagation(); setFull(false); };
-// Turning the phone never opens or closes full screen (only the button does), and in full screen
-// the slide and its buttons stay together the same way round.
 $('pSlide').addEventListener('click', e => {
-  if (!showOf() || Date.now() - swiped < 600 || e.target.closest('button')) return;
-  // Where on the slide itself: full screen, the slide sits letterboxed in the phone's screen.
+  if (!showOf() || !clickMode || Date.now() - swiped < 600 || e.target.closest('button')) return;
+  // Where on the slide itself: it sits letterboxed in its box.
   const p = onSlide(e.clientX, e.clientY), ratio = pst.deck?.ratio || p.w / p.h;
   let w = p.w, h = w / ratio;
   if (h > p.h) { h = p.h; w = h * ratio; }
@@ -913,82 +1025,35 @@ $('pSlide').addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('#p-remoteUi [data-p]');
   if (b) psend({ action: b.dataset.p });
+  // Black and white: that screen, or back to the slide when it's on already.
+  const sc = e.target.closest('#p-remoteUi [data-screen]');
+  if (sc && showOf()) {
+    const want = Number(sc.dataset.screen), now = showOf().state;
+    psend(caps('screen') ? { action: 'screen', s: now === want ? 1 : want } : { action: want === 3 ? 'black' : 'white' });
+  }
 });
-$('pStartBtn').onclick = () => pst.deck && psend({ action: 'start', path: pst.deck.path, n: 1 });
-
-// ---------- the sections tree: every section with its slides, tap one to go there ----------
-const treeOpen = new Set();
-function openTree(fresh = false) {
-  const d = pst.deck;
-  if (!d) return;
-  if (fresh) { treeOpen.clear(); gridOpen.clear(); }
-  if (isFull()) { openGrid(d); return; }
-  $('pTree').classList.remove('grid');
-  const s = showOf(), live = s && s.path === d.path, cur = live ? s.slide : 0;
-  const secs = d.sections.length ? d.sections : [{ name: '', first: 1, count: d.slides.length }];
-  const here = secs.findIndex(x => cur >= x.first && cur < x.first + x.count);
-  if (secs.length === 1 && !secs[0].name) treeOpen.add(d.path + '|0'); // no sections: just the slides
-  $('pTreeDeck').textContent = d.name;
-  $('pTreeList').innerHTML = secs.map((sec, i) => {
-    const k = d.path + '|' + i, open = treeOpen.has(k);
-    let rows = '';
-    if (open) for (let n = sec.first; n < sec.first + sec.count; n++) {
-      const sl = d.slides[n - 1] || {}, pic = pthumb(n, 'small', d);
-      rows += `<button class="ptree-slide ${n === cur ? 'cur' : ''} ${sl.h ? 'hid' : ''}" data-n="${n}"><i>${n}</i><b class="th" ${pic ? `style="background-image:url('${pic}')"` : ''}></b><span dir="auto">${esc(sl.t || '')}</span></button>`;
-    }
-    return `<div class="ptree-sec ${open ? 'open' : ''} ${i === here ? 'here' : ''}">${secs.length > 1 || sec.name ? `<button data-k="${esc(k)}"><svg class="caret"><use href="#i-caret"/></svg><b dir="auto">${esc(sec.name || t('untitled'))}</b><small>${sec.count}</small></button>` : ''}${open ? `<div class="ptree-slides">${rows}</div>` : ''}</div>`;
-  }).join('');
-  for (const b of $('pTreeList').querySelectorAll('[data-k]')) b.onclick = () => { treeOpen.has(b.dataset.k) ? treeOpen.delete(b.dataset.k) : treeOpen.add(b.dataset.k); openTree(); };
-  for (const b of $('pTreeList').querySelectorAll('[data-n]')) b.onclick = () => {
-    psend(live ? { action: 'go', n: Number(b.dataset.n) } : { action: 'go', n: Number(b.dataset.n), path: d.path });
-    closeTree();
-  };
-  const wasHidden = $('pTree').hidden;
-  $('pTree').hidden = false;
-  if (wasHidden) $('pTreeList').querySelector('.cur')?.scrollIntoView({ block: 'center' });
+$('pStartBtn').onclick = () => pst.deck && startDeck(pst.deck.path, pst.deck.name, 1);
+$('pChain').onclick = () => psend({ action: 'back' });
+$('pClickMode').onclick = () => { clickMode = !clickMode; flashLost(clickMode ? t('clickOnHint') : t('clickOffHint')); renderPpt(); };
+// End show: press and hold for a second (a tap only says so).
+{
+  const b = $('pEndBtn');
+  let timer = null;
+  const stop = () => { clearTimeout(timer); timer = null; b.classList.remove('holding'); };
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    b.classList.add('holding');
+    timer = setTimeout(() => { stop(); psend({ action: 'end' }); if (navigator.vibrate) navigator.vibrate([30, 40, 80]); }, 1000);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (timer) { stop(); flashLost(t('holdHint')); } });
+  b.addEventListener('contextmenu', e => e.preventDefault());
 }
-function closeTree() { $('pTree').hidden = true; }
-const gridOpen = new Set(); // sections opened in the full-screen grid
-function openGrid(d) {
-  const s = showOf(), live = s && s.path === d.path, cur = live ? s.slide : 0;
-  const secs = d.sections.length ? d.sections : [{ name: '', first: 1, count: d.slides.length }];
-  const here = secs.findIndex(x => cur >= x.first && cur < x.first + x.count);
-  const named = secs.length > 1 || secs[0].name;
-  if (!named) gridOpen.add(0); // no sections: just the slides
-  $('pTree').classList.add('grid');
-  $('pTreeDeck').textContent = d.name;
-  const keepScroll = $('pTreeList').querySelector('.pg-main')?.scrollTop || 0;
-  $('pTreeList').innerHTML = (named ? `<nav class="pg-secs">${secs.map((sec, i) => `<button data-sec="${i}" class="${i === here ? 'here' : ''} ${gridOpen.has(i) ? 'open' : ''}"><b dir="auto">${esc(sec.name || t('untitled'))}</b><small>${esc(sec.count === 1 ? t('oneSlide') : t('slides', { n: sec.count }))}</small></button>`).join('')}</nav>` : '')
-    + `<div class="pg-main" style="--r:${d.ratio}">${secs.map((sec, i) => {
-      const open = gridOpen.has(i);
-      let tiles = '';
-      if (open) for (let n = sec.first; n < sec.first + sec.count; n++) {
-        const sl = d.slides[n - 1] || {}, pic = pthumb(n, 'small', d);
-        tiles += `<button class="pg-tile ${n === cur ? 'cur' : ''} ${sl.h ? 'hid' : ''}" data-n="${n}"><span class="pg-pic" ${pic ? `style="background-image:url('${pic}')"` : ''}></span><span class="pg-num">${n}</span></button>`;
-      }
-      const head = named ? `<button class="pg-head ${i === here ? 'here' : ''}" data-toggle="${i}"><svg class="caret"><use href="#i-caret"/></svg><b dir="auto">${esc(sec.name || t('untitled'))}</b><small>${sec.count}</small></button>` : '';
-      return `<section class="pg-sec ${open ? 'open' : ''}" id="pg-sec-${i}">${head}${open ? `<div class="pg-tiles">${tiles}</div>` : ''}</section>`;
-    }).join('')}</div>`;
-  const main = $('pTreeList').querySelector('.pg-main');
-  main.scrollTop = keepScroll;
-  const toggle = i => { gridOpen.has(i) ? gridOpen.delete(i) : gridOpen.add(i); openGrid(d); };
-  for (const b of $('pTreeList').querySelectorAll('[data-toggle]')) b.onclick = () => toggle(Number(b.dataset.toggle));
-  // A section on the side: open it and go to it.
-  for (const b of $('pTreeList').querySelectorAll('[data-sec]')) b.onclick = () => {
-    const i = Number(b.dataset.sec);
-    gridOpen.add(i); openGrid(d);
-    const m = $('pTreeList').querySelector('.pg-main');
-    m.scrollTo({ top: $('pg-sec-' + i).offsetTop - m.offsetTop, behavior: 'smooth' });
-  };
-  for (const b of $('pTreeList').querySelectorAll('[data-n]')) b.onclick = () => {
-    psend(live ? { action: 'go', n: Number(b.dataset.n) } : { action: 'go', n: Number(b.dataset.n), path: d.path });
-    closeTree();
-  };
-  $('pTree').hidden = false;
-}
-document.addEventListener('click', e => { if (e.target.closest('[data-tree]')) { e.stopPropagation(); openTree(true); } });
-$('pTreeClose').onclick = closeTree;
-$('pTree').addEventListener('click', e => { if (e.target === $('pTree')) closeTree(); });
+// Notes: open or closed, bigger or smaller, kept on this phone.
+const setNotes = px => { px = Math.max(13, Math.min(34, px)); store.set('pnotes', px); document.documentElement.style.setProperty('--pnotes', px + 'px'); };
+setNotes(store.get('pnotes', 17));
+$('pNotesUp').onclick = () => setNotes(store.get('pnotes', 17) + 2);
+$('pNotesDown').onclick = () => setNotes(store.get('pnotes', 17) - 2);
+$('pNotesToggle').onclick = () => { store.set('pnotesOpen', !store.get('pnotesOpen', true)); renderPpt(); };
 
 // ---------- more of the app on the phone ----------
 let query = '';
@@ -1149,7 +1214,7 @@ setTimeout(measureHeader, 0);
 function selectTab(tab) {
   currentTab = tab === 'ppt' ? 'ppt' : 'play';
   try { localStorage.setItem('tab', currentTab); } catch {}
-  for (const x of document.querySelectorAll('.tabs button')) x.classList.toggle('on', x.dataset.tab === currentTab);
+  for (const x of document.querySelectorAll('#appSwitch button')) x.classList.toggle('on', x.dataset.tab === currentTab);
   renderShell();
   // Look for nearby computers only on the visible tab's pairing screen.
   for (const k of Object.keys(conns)) conns[k].stopNearby();
@@ -1159,8 +1224,9 @@ function selectTab(tab) {
   if (currentTab === 'play' && st.lang && st.lang !== lang) setLang(st.lang);
   renderStatus();
   renderInstall();
+  keepAwake();
 }
-for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => selectTab(b.dataset.tab);
+for (const b of document.querySelectorAll('#appSwitch button')) b.onclick = () => selectTab(b.dataset.tab);
 
 // ---------- install card ----------
 // Shown until the app is installed (or closed): Android gets a real Install button, iPhone the
@@ -1199,7 +1265,7 @@ setLang(lang);
   let tab = null;
   try { tab = localStorage.getItem('tab'); } catch {}
   currentTab = tab === 'ppt' ? 'ppt' : 'play';
-  for (const x of document.querySelectorAll('.tabs button')) x.classList.toggle('on', x.dataset.tab === currentTab);
+  for (const x of document.querySelectorAll('#appSwitch button')) x.classList.toggle('on', x.dataset.tab === currentTab);
   $('tab-play').hidden = currentTab !== 'play';
   $('tab-slides').hidden = currentTab !== 'ppt';
   if (target && target !== 'old' && !LAN) dial(target); else startLink();

@@ -93,15 +93,36 @@
   // ---------- the signaling socket ----------
   // A WebSocket to a computer's room. The computer keeps it open (reconnecting by itself); a
   // phone closes it once connected. onmessage gets parsed JSON.
+  //
+  // When the network goes away and comes back (a hotspot turned off and on, another Wi-Fi), a
+  // socket can die without closing: it still looks open, and nothing reaches it any more. So every
+  // ping must be answered; a socket that stops answering is given up and (the computer's) made
+  // again at once.
   function socket({ room, role, peer, auth, onmessage, onopen, onclose, keep = false }) {
-    let ws = null, pingTimer = null, retry = 1000, closed = false, retryTimer = null;
+    let ws = null, pingTimer = null, retry = 1000, closed = false, retryTimer = null, heard = 0;
+    const every = keep ? 6000 : 20000; // the computer checks more often: phones wait on it
     const s = {
       get open() { return ws?.readyState === 1; },
       send(obj) { if (ws?.readyState === 1) { ws.send(JSON.stringify(obj)); return true; } return false; },
       close() { closed = true; clearTimeout(retryTimer); clearInterval(pingTimer); try { ws?.close(); } catch {} },
-      // The network changed (another Wi-Fi, a hotspot): don't wait for the next try.
-      reconnect() { if (closed || ws?.readyState === 1 || ws?.readyState === 0) return; clearTimeout(retryTimer); retry = 1000; connect(); },
+      // The network changed: don't trust the old socket, make a new one now.
+      reconnect() {
+        if (closed) return;
+        if (ws) ended(ws, 4002);
+        clearTimeout(retryTimer); retry = 1000; connect();
+      },
     };
+    // This socket is over (closed, or silent): tell the caller once, and (the computer) try again.
+    function ended(me, code) {
+      clearInterval(pingTimer);
+      if (ws !== me) return;
+      ws = null;
+      try { me.onclose = me.onmessage = null; me.close(); } catch {}
+      onclose?.(code);
+      if (closed || !keep || code === 4000 || code === 4002) return; // 4000: another socket took over; 4002: reconnect() makes it
+      retryTimer = setTimeout(connect, retry);
+      retry = Math.min(retry * 2, 5000);
+    }
     const connect = () => {
       const q = new URLSearchParams({ room, role });
       if (peer) q.set('peer', peer);
@@ -109,25 +130,23 @@
       ws = new WebSocket(`${WS}?${q}`);
       const me = ws;
       me.onopen = () => {
-        retry = 1000;
+        retry = 1000; heard = Date.now();
         clearInterval(pingTimer);
-        // Keepalive: answered by the server without waking the room.
-        pingTimer = setInterval(() => { if (me.readyState === 1) me.send('ping'); }, 25000);
+        // Keepalive, answered by the server without waking the room. No answer for a while: dead.
+        pingTimer = setInterval(() => {
+          if (me.readyState !== 1) return;
+          if (Date.now() - heard > every * 2.5) { ended(me, 4001); return; }
+          me.send('ping');
+        }, every);
         onopen?.();
       };
       me.onmessage = e => {
+        heard = Date.now();
         if (e.data === 'pong') return;
         let m; try { m = JSON.parse(e.data); } catch { return; }
         onmessage?.(m);
       };
-      me.onclose = e => {
-        clearInterval(pingTimer);
-        if (ws !== me) return;
-        onclose?.(e.code);
-        if (closed || !keep || e.code === 4000) return; // 4000: another socket took over
-        retryTimer = setTimeout(connect, retry);
-        retry = Math.min(retry * 2, 5000);
-      };
+      me.onclose = e => ended(me, e.code);
     };
     connect();
     return s;

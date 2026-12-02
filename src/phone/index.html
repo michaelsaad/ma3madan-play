@@ -129,7 +129,8 @@
   .or { margin: 4px 0 -4px !important; font-size: 13px; color: var(--muted); align-self: stretch; text-align: start; border-top: 1px solid var(--line); padding-top: 12px; }
   .approve-code { font: 700 44px ui-monospace, Consolas, monospace; letter-spacing: .18em; color: var(--gold); }
   .laptops button.add { color: var(--muted); }
-  .laptops button .more { font-style: normal; font-size: 18px; line-height: 1; padding: 4px 2px 8px 8px; margin-inline-end: -4px; color: var(--muted); }
+  .laptops button .more, .laptops button .ren { font-style: normal; font-size: 18px; line-height: 1; padding: 4px 2px 8px 8px; margin-inline-end: -4px; color: var(--muted); }
+  .laptops button .ren { font-size: 15px; padding: 4px 2px 6px 6px; margin-inline-end: 0; }
   .nearby-list button span small.apps { display: block; margin: 2px 0 0; font-size: 12px; font-weight: 400; color: var(--muted); }
   .note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #2a2412; border: 1px solid #5a4a1a; color: #f3d98b; font-size: 13px; text-align: start; }
   /* ---------- Ma3madan PPT ---------- */
@@ -242,6 +243,8 @@
   .pslide-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .pslide-main img:not([src]) { display: none; }
   .pslide-main.dark img { opacity: .15; }
+  .pblack-band { position: absolute; inset: 0 0 auto 0; z-index: 2; padding: 8px 12px; background: rgba(0,0,0,.85); border-bottom: 2px solid var(--live); color: #fff; font-size: 13px; font-weight: 600; text-align: center; }
+  .pctl button[hidden] { display: none; }
   .pslide-main.light img { opacity: .35; }
   .pslide-main .tap { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px solid var(--gold); animation: tap .6s ease-out forwards; pointer-events: none; }
   @keyframes tap { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
@@ -259,7 +262,94 @@
   #pStartBtn.pbig { background: var(--accent); border-color: var(--accent); }
   .pbig.wide svg { width: 28px; height: 28px; }
   .grid button.on.white { background: #f3f4f6; border-color: #f3f4f6; color: #111; }
-  .pnotes { white-space: pre-wrap; font-size: 17px; line-height: 1.6; max-height: 40vh; overflow-y: auto; user-select: text; }
+  /* Play / PPT, in the top bar; the bar keeps one height whatever it shows */
+  header { height: 52px; box-sizing: content-box; flex: none; }
+  header.linked .who b { display: none; }
+  header .who small { display: block; }
+  .appswitch { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); flex: none; }
+  .appswitch[hidden] { display: none; }
+  .appswitch button { min-height: 36px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .appswitch button.on { background: var(--accent); color: #fff; }
+  /* the show pinned under the top bar */
+  .pslide-main { max-height: 34vh; }
+  /* a thin black margin left and right, so the slide's edges aren't against the phone's edges */
+  body:not(.pfull) .pslide-main { width: calc(100% - 20px); margin: 4px 10px 0; border-radius: 4px; }
+  .pstage-bar .ptimer { font-size: 12px; color: #c9d2e3; flex: none; }
+  .pclick { min-height: 30px; min-width: 30px; width: 30px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #5f6b82; flex: none; }
+  .pclick svg { width: 17px; height: 17px; }
+  .pclick[aria-pressed="true"] { color: var(--gold); }
+  .pdock { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .pdock .pbig { min-height: 64px; }
+  .pdock .pbig svg { width: 34px; height: 34px; }
+  .pdock .pctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pdock .pctl button { min-height: 50px; border-radius: 14px; flex-direction: row; gap: 6px; font-size: 13px; }
+  .pdock .pctl button svg { width: 20px; height: 20px; }
+  .pnotes-toggle { min-height: 34px; padding: 0 4px; gap: 6px; border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--text); }
+  .pnotes-card.closed .pnotes { display: none; }
+  .pnotes-card:not(.closed) .pnotes-toggle .caret { transform: none; }
+  .psec-title { display: flex; align-items: center; gap: 10px; margin: 2px 4px 0; }
+  /* the program drawer */
+  .pdrawer { position: fixed; inset: 0; z-index: 95; background: rgba(3, 6, 12, .6); display: flex; }
+  .pdrawer[hidden] { display: none; }
+  .pdrawer-panel { width: min(88vw, 380px); height: 100%; display: flex; flex-direction: column; background: var(--bg); border-inline-end: 1px solid var(--line); animation: drawer .18s ease-out; padding-top: env(safe-area-inset-top); }
+  @keyframes drawer { from { transform: translateX(-100%); } to { transform: none; } }
+  [dir=rtl] .pdrawer-panel { animation-name: drawer-rtl; }
+  @keyframes drawer-rtl { from { transform: translateX(100%); } to { transform: none; } }
+  .pdrawer-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; font-size: 17px; }
+  .pdrawer .pdecks { flex: 1; overflow-y: auto; padding: 0 12px 20px; }
+  .pnotes { white-space: pre-wrap; font-size: var(--pnotes, 17px); line-height: 1.6; max-height: 40vh; overflow-y: auto; user-select: text; }
+  /* PPT in three parts: the show, the sections, the program (the bottom bar switches them) */
+  .tabs.ppt-mode { grid-template-columns: .75fr 1fr 1fr 1fr; }
+  .tabs.ppt-mode button[data-tab="play"] span { font-size: 11px; }
+  .tabs .part[hidden], .tabs button[data-tab][hidden] { display: none; }
+  .ppart { display: flex; flex-direction: column; gap: 14px; }
+  .ppart[hidden] { display: none; }
+  .pstage-tools { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #000; }
+  .ptool { min-height: 38px; min-width: 38px; padding: 0 12px; gap: 6px; border-radius: 12px; font-size: 13px; background: #121a2a; border: 1px solid #26324a; color: #c9d2e3; }
+  .ptool svg { width: 18px; height: 18px; }
+  .ptool[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1b1300; }
+  body.pfull .pstage-tools { display: none; }
+  .pmini { position: sticky; top: var(--hh, 56px); z-index: 4; display: flex; align-items: center; gap: 8px; margin: -6px -14px 0; padding: 8px 12px; background: #000; border-bottom: 1px solid var(--line); }
+  .pmini[hidden] { display: none; }
+  .pmini-where { flex: 1; min-width: 0; min-height: 48px; justify-content: flex-start; gap: 8px; padding: 0 10px; border-radius: 12px; background: #121a2a; border: 1px solid #26324a; }
+  .pmini-where b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .pmini-where span:last-child { color: var(--gold); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .pmini-where .status { font-size: 10.5px; padding: 2px 7px; flex: none; }
+  .pmini-btn { min-height: 48px; min-width: 56px; width: 56px; padding: 0; border-radius: 14px; background: #1d2a44; border: 1px solid #2f3f60; direction: ltr; }
+  .pmini-btn svg { width: 28px; height: 28px; }
+  .plost { position: sticky; top: var(--hh, 56px); z-index: 6; display: flex; align-items: center; justify-content: center; gap: 10px; margin: -6px -14px 0; padding: 10px; background: #5b1d20; color: #fff; font-weight: 600; font-size: 14px; }
+  .plost[hidden] { display: none; }
+  body.plost-on #p-remoteUi .pbig, body.plost-on #p-remoteUi .pctl button, body.plost-on .pmini-btn { opacity: .4; }
+  body.plost-on .status.live { background: #4a5266; }
+  .pchain { min-height: 44px; justify-content: flex-start; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 14px; }
+  .pchain[hidden] { display: none; }
+  .pchain span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pchain svg { width: 20px; height: 20px; flex: none; }
+  .pctl { grid-template-columns: repeat(3, 1fr); }
+  .pend { position: relative; overflow: hidden; }
+  .pend .hold { position: absolute; inset: 0; background: var(--live); transform-origin: left; transform: scaleX(0); }
+  [dir=rtl] .pend .hold { transform-origin: right; }
+  .pend.holding .hold { transform: scaleX(1); transition: transform 1s linear; }
+  .pend svg, .pend span { position: relative; }
+  .pend span { white-space: normal; text-align: center; line-height: 1.25; }
+  .pnotes-head { display: flex; align-items: center; gap: 8px; margin: 0; }
+  .pnotes-head .ptool { min-height: 34px; padding: 0 10px; font-weight: 700; }
+  .psec-title { display: flex; align-items: baseline; gap: 10px; margin: 2px 4px 0; }
+  .psec-title small { color: var(--muted); font-weight: 400; font-size: 13px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ppreview { border-color: var(--accent); gap: 10px; }
+  .ppreview[hidden] { display: none; }
+  .ppreview-top { display: flex; align-items: center; gap: 10px; }
+  .ppreview-top b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); flex: none; }
+  .pmid { min-height: 56px; border-radius: 16px; font-size: 15px; font-weight: 600; gap: 8px; }
+  .pmid[hidden] { display: none; }
+  .pmid svg { width: 20px; height: 20px; }
+  .pgroup li .nextup { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #16274a; color: #8fb5ff; flex: none; }
+  .pgroup li .ord { font: 600 12px ui-monospace, Consolas, monospace; color: var(--muted); min-width: 16px; text-align: center; flex: none; }
+  .pask { align-items: flex-end; }
+  .pask-body { padding: 20px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .pask-body b { font-size: 17px; }
+  .pask-body p { margin: 0; color: var(--muted); line-height: 1.6; }
   .pnotes.empty { color: var(--muted); font-size: 14px; }
   .psections, .pdecks { display: flex; flex-direction: column; gap: 8px; }
   .psec { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
@@ -271,6 +361,10 @@
   .caret { width: 20px !important; height: 20px !important; color: var(--muted); transition: transform .15s; transform: rotate(-90deg); }
   [dir=rtl] .caret { transform: rotate(90deg); }
   .open > button > .caret, .psec.open .caret, .pgroup.open .caret { transform: none; }
+  .psec-row { display: flex; align-items: stretch; }
+  .psec-caret { width: 48px; min-width: 48px; min-height: 54px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .psec-row .psec-head { flex: 1; min-width: 0; padding-inline-start: 0; }
+  .pgroup li > .caret { margin-inline-start: auto; }
   .psec-head .go { width: 44px; height: 40px; border-radius: 12px; background: var(--panel-2); display: grid; place-items: center; }
   .psec-head .go svg { width: 18px; height: 18px; }
   .pslides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 10px 12px; }
@@ -392,6 +486,9 @@
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-screens" viewBox="0 0 24 24"><rect x="2.5" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/><rect x="9.5" y="9" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6.5 6.5 0 0 1-6.5 6.5h-.6a5 5 0 0 1-4.1-2.2L4.6 15a1.6 1.6 0 0 1 2.6-1.9L9 15" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -400,6 +497,7 @@
 <header>
   <img class="logo" src="/icons/icon-96.png" alt="">
   <span class="who"><b id="appName">Ma3madan Remote</b><small id="whoSub"></small></span>
+  <div id="appSwitch" class="appswitch" hidden><button data-tab="play">Play</button><button data-tab="ppt">PPT</button></div>
   <span id="dot" class="dot"></span><span id="status" class="status" hidden></span>
 </header>
 
@@ -573,63 +671,64 @@
   </section>
 
   <div id="p-remoteUi" class="screen" hidden>
+    <!-- The connection dropped: the remote stays, but nothing it shows is sure until it's back -->
+    <div id="pLost" class="plost" hidden><i class="mini-spin"></i><span data-s="reconnecting"></span></div>
+    <!-- The show, always in sight at the top: the slide, where it is, back/next, black/white/end -->
     <div id="pStage" class="pstage">
-      <div id="pSlide" class="pslide-main"><img id="pSlideImg" alt=""><p id="pEmpty" class="pempty" data-s="noDeck"></p>
-        <button id="pFullBtn" class="pfull-btn" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
-</div>
-      <!-- Full screen: every control in one column on the right edge, under the right thumb -->
-      <div id="pFullBar" class="pfull-bar">
-        <button id="pFullClose" class="fb-round" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-        <button class="fb-round" data-tree aria-label="Sections"><svg><use href="#i-tree"/></svg></button>
-        <span class="fb-grow"></span>
-        <button data-p="prev" class="fb-prev" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
-        <span id="pFullPos" class="pfull-pos"></span>
-        <button data-p="next" class="fb-next" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+      <div id="pSlide" class="pslide-main"><img id="pSlideImg" alt=""><div id="pBlackBand" class="pblack-band" data-s="blackBand" hidden></div><p id="pEmpty" class="pempty" data-s="noDeck"></p></div>
+      <div class="pstage-bar"><span id="pStatus" class="status"></span><b id="pStagePos"></b><span id="pStageSec" dir="auto"></span><span id="pDeck" class="pdeck" dir="auto"></span><span id="pTimer" class="ptimer"></span>
+        <button id="pClickMode" class="pclick" aria-pressed="true"><svg><use href="#i-hand"/></svg></button></div>
+      <div class="pdock">
+        <div id="pPlayRow" class="prow">
+          <button data-p="prev" class="pbig" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
+          <button data-p="next" class="pbig" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+        </div>
+        <div id="pStartRow" class="prow" hidden>
+          <button id="pStartBtn" class="pbig primary wide"><svg><use href="#i-play"/></svg><span data-s="fromStart"></span></button>
+        </div>
+        <div id="pControls" class="pctl">
+          <button data-screen="3" id="pBlackBtn"><svg><use href="#i-black"/></svg><span data-s="black"></span></button>
+          <button data-screen="4" id="pWhiteBtn" class="white"><svg><use href="#i-white"/></svg><span data-s="white"></span></button>
+          <button id="pEndBtn" class="pend"><i class="hold"></i><svg><use href="#i-stop"/></svg><span data-s="holdEnd"></span></button>
+        </div>
       </div>
-      <div class="pstage-bar"><span id="pStatus" class="status"></span><b id="pStagePos"></b><span id="pStageSec" dir="auto"></span><span id="pDeck" class="pdeck" dir="auto"></span></div>
     </div>
-    <section class="card">
-      <div class="ppos"><b id="pPos"></b><span id="pSec" dir="auto"></span><span id="pStep"></span><span class="grow"></span><span id="pTimer" class="ptimer"></span></div>
-      <p id="pHint" class="phint" data-s="tapHint"></p>
-      <div id="pPlayRow" class="prow">
-        <button data-p="prev" class="pbig" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
-        <button data-p="next" class="pbig" aria-label="Next"><svg><use href="#i-right"/></svg></button>
-      </div>
-      <div id="pStartRow" class="prow" hidden>
-        <button id="pStartBtn" class="pbig primary wide"><svg><use href="#i-play"/></svg><span data-s="fromStart"></span></button>
-      </div>
-    </section>
 
-    <div id="pControls" class="grid pctl">
-      <button data-tree><svg><use href="#i-tree"/></svg><span data-s="sections"></span></button>
-      <button data-p="black" id="pBlackBtn"><svg><use href="#i-black"/></svg><span data-s="black"></span></button>
-      <button data-p="white" id="pWhiteBtn" class="white"><svg><use href="#i-white"/></svg><span data-s="white"></span></button>
-      <button data-p="end" class="pend"><svg><use href="#i-stop"/></svg><span data-s="end"></span></button>
-    </div>
+    <button id="pChain" class="pchain" hidden><svg><use href="#i-return"/></svg><span dir="auto"></span></button>
 
     <section id="pNotesBox" class="card pnotes-card">
-      <h3><span data-s="notes"></span></h3>
+      <h3 class="pnotes-head"><button id="pNotesToggle" class="pnotes-toggle"><svg class="caret"><use href="#i-caret"/></svg><span data-s="notes"></span></button><span class="grow"></span>
+        <button id="pNotesDown" class="ptool" aria-label="Smaller">A−</button><button id="pNotesUp" class="ptool" aria-label="Bigger">A+</button></h3>
       <div id="pNotes" class="pnotes" dir="auto"></div>
     </section>
 
-    <h3 id="pSectionsHead"><span data-s="sections"></span></h3>
+    <div id="pPreview" class="card ppreview" hidden>
+      <div class="ppreview-top"><span class="tag" data-s="previewTag"></span><b id="pPreviewName" dir="auto"></b><button id="pPreviewClose" class="ptool" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+      <p class="phint" data-s="previewHint"></p>
+      <div class="prow"><button id="pPreviewResume" class="pmid"><svg><use href="#i-play"/></svg><span></span></button><button id="pPreviewStart" class="pmid primary"><svg><use href="#i-play"/></svg><span data-s="fromStart"></span></button></div>
+    </div>
+    <div class="psec-title"><b data-s="sections"></b><small id="pSectionsDeck" dir="auto"></small><span class="grow"></span>
+      <button id="pProgBtn" class="ptool"><svg><use href="#i-list"/></svg><span data-s="program"></span></button></div>
     <div id="pSections" class="psections"></div>
-
-    <div id="pDecks" class="pdecks"></div>
   </div>
+
 </main>
 </div>
 
-<div id="pTree" class="ptree" hidden>
+<!-- A question before something the audience would see change -->
+<div id="pAsk" class="ptree pask" hidden>
   <div class="ptree-sheet" role="dialog" aria-modal="true">
-    <div class="ptree-head"><b data-s="sections"></b><span id="pTreeDeck" dir="auto"></span><button id="pTreeClose" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
-    <div id="pTreeList" class="ptree-list"></div>
+    <div class="pask-body"><b id="pAskTitle" dir="auto"></b><p id="pAskText" dir="auto"></p>
+      <div class="prow"><button id="pAskNo" class="pmid" data-s="cancel"></button><button id="pAskYes" class="pmid primary"></button></div></div>
   </div>
 </div>
-<nav class="tabs">
-  <button data-tab="play" class="on"><svg><use href="#i-play"/></svg><span>Ma3madan Play</span></button>
-  <button data-tab="ppt"><svg><use href="#i-slides"/></svg><span data-s="slidesTab"></span></button>
-</nav>
+<!-- The program, the recents and the lists, from the side -->
+<div id="pDrawer" class="pdrawer" hidden>
+  <div class="pdrawer-panel" role="dialog" aria-modal="true">
+    <div class="pdrawer-head"><b data-s="program"></b><span class="grow"></span><button id="pDrawerClose" class="ptool" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <div id="pDecks" class="pdecks"></div>
+  </div>
+</div>
 </div>
 
 <script src="/link.js"></script>

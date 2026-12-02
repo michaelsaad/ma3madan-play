@@ -51,6 +51,8 @@ const LinkHost = (() => {
     // A forgotten phone is cut off at once.
     for (const [pid, p] of peers) if (p.deviceId && !keys.has(p.deviceId)) drop(pid, p);
   }
+  // Another network (a hotspot back on, the Wi-Fi back): the old socket may be dead though it looks
+  // open, so always make a new one.
   function onOnline() { sock?.reconnect(); announce(); }
   function setOnline(v) { if (online !== v) { online = v; opts.onOnline?.(v); changed(); } }
   function stop() {
