@@ -63,6 +63,7 @@ module.exports = async ({ getControl, getOutput, getOutputWin, getMode, setMode,
     const features = () => require('./features')({ js, ojs, log, wait, shot, dir, getControl, getMode, getOutput });
     if (process.env.VP_FEATURES) { await features(); log('DONE'); app.quit(); return; }
     if (process.env.VP_UI_ONLY) { await require('./ui')({ js, log, wait, shot, getMode, getControl, getOutputWin, setShowOn: s => setShowOnFn(s) }); log('DONE'); app.quit(); return; }
+    if (process.env.VP_TRAY_WAKE) { await require('./tray-wake')({ js, log, wait, shot, getMode, getControl, getOutputWin }); log('DONE'); app.quit(); return; }
     if (process.env.VP_STANDBY_OFF) { await require('./standby-off')({ js, ojs, log, wait, getMode, getOutputWin, screensChanged }); log('DONE'); app.quit(); return; }
     if (process.env.VP_STREAM_ONLY) { await require('./stream')({ js, ojs, log, wait }); log('DONE'); app.quit(); return; }
 

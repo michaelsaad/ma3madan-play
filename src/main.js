@@ -619,7 +619,20 @@ app.on('second-instance', (_e, argv) => {
 // The control window drives the engine by sending commands; the engine reports its state back.
 ipcMain.on('cmd', (_e, cmd) => outputView?.webContents.send('cmd', cmd));
 let lastState = {};
-ipcMain.on('state', (_e, state) => { lastState = state; controlWin?.webContents.send('state', state); audioOnlyScreens(state); });
+ipcMain.on('state', (_e, state) => { lastState = state; controlWin?.webContents.send('state', state); wakeFromTray(state); audioOnlyScreens(state); });
+
+// Closed to the tray, then a video (or a countdown) started from the phone: the video comes up by
+// itself, full screen. With a projector it shows there (audioOnlyScreens puts it back) and this
+// screen stays as it was; with one screen the window opens full screen.
+function wakeFromTray(state) {
+  if (!inTray || !((state.loaded && !state.paused) || state.countdown)) return;
+  inTray = false;
+  if (mode !== 'player') return;
+  controlWin.show();
+  togglePlayerFullscreen(true);
+  app.focus({ steal: true });
+  controlWin.focus();
+}
 
 // Sound only (an MP3, a voice note): by default the audience sees the standby screen. With
 // "Standby screen for sound only" off, the projector (and mirrors) step aside instead, so whatever

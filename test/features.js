@@ -94,7 +94,7 @@ module.exports = async ({ js, ojs, log, wait, shot, dir, getControl, getMode, ge
   await ojs(`window.cdSounds = []`);
   await js(`cmd('countdown', { until: Date.now() + 12000, style: 'ring', soundBefore: 'tick', soundEnd: 'alarm' })`); await wait(13500);
   log('sounds (tick, last 10 s, then alarm):', await ojs(`window.cdSounds.join(' ')`));
-  await js(`cmd('pause'); cmd('black', { on: true }); selectedId = items.find(x => x.title === 'sample-1').id; renderList()`); await wait(600);
+  await js(`cmd('pause'); cmd('black', { on: true }); selectedId = items.find(x => /sample-1.mp4$/.test(x.path || '')).id; renderList()`); await wait(600);
   await js(`cmd('countdown', { until: Date.now() + 3000, style: 'big', end: 'play' })`); await wait(4500);
   log('play at zero:', await js(`JSON.stringify({ playing: items.find(x => x.id === playingId)?.title, paused: out.paused, black: out.black, cd: !!out.countdown })`));
   await shot('35e-countdown-then-play');
