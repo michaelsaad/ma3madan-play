@@ -17,7 +17,7 @@
   --menu-bg: #142038; --menu-hover: #213153;
   --modal-bg: #111a2b; --scrim: rgba(5, 8, 14, .6); --shadow: rgba(0,0,0,.45);
   --toast-bg: #24324f; --toast-text: #fff;
-  --mixer-bg: #151c2a; --mixer-line: #263552; --mixer-title: #b9cdf5;
+  --mixer-bg: #151c2a; --mixer-line: #263552;
   --choice-on: #1a2438;
   --update-bg: #1f3b26; --update-line: #2f6b3e; --update-text: #b8f0c6; --update-hover: #26502f;
   --danger: #ff7a7a; --vol-mark: #4b5878; --yt-play: #0a101d;
@@ -35,7 +35,7 @@
     --menu-bg: #ffffff; --menu-hover: #edf0f5;
     --modal-bg: #ffffff; --scrim: rgba(20, 26, 38, .35); --shadow: rgba(20, 26, 38, .18);
     --toast-bg: #1b1f27; --toast-text: #fff;
-    --mixer-bg: #edf3ff; --mixer-line: #c9d9f7; --mixer-title: #24529f;
+    --mixer-bg: #edf3ff; --mixer-line: #c9d9f7;
     --choice-on: #e8f0ff;
     --update-bg: #e2f5e7; --update-line: #8fcf9f; --update-text: #17612d; --update-hover: #d2eedb;
     --danger: #d43c3c; --vol-mark: #a3aab8; --yt-play: #fff;
@@ -197,12 +197,6 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px;
 .empty-list[hidden] { display: none; }
 
 /* Screen: fixed at the bottom of the panel, below Recents */
-.screen-panel { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
-.screen-panel [hidden] { display: none !important; }
-.screen-head { flex-basis: 100%; font-size: 12px; font-weight: 700; color: var(--muted); }
-.screen-panel button { flex: 1 1 140px; }
-.screen-panel .field { flex: 1 1 100%; }
-.screen-panel .field select { flex: 1; min-width: 0; }
 
 
 .toast {
@@ -252,8 +246,6 @@ button.update:disabled { opacity: .85; cursor: default; }
   background: var(--mixer-bg); border: 1px solid var(--mixer-line); border-radius: var(--radius);
 }
 .mixer[hidden] { display: none; }
-.mixer-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--mixer-title); }
-.mixer-title svg { color: var(--accent); }
 .mix-ch { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
 .mix-ch input { width: 150px; }
 .mix-ch b { min-width: 40px; font: 600 12px Consolas, monospace; color: var(--text); }
@@ -335,7 +327,6 @@ button.update:disabled { opacity: .85; cursor: default; }
 .opt-btn:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .options .field > svg { color: var(--muted); }
 .options { gap: 14px; }
-.screen-panel[hidden] { display: none; }
 .transport button:not(.big) svg { width: 22px; height: 22px; }
 
 /* Quick tooltip (instead of the slow native one) */
