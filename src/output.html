@@ -162,7 +162,11 @@
   const evenGain = ctx.createGain(); // "even volume": quiet videos up, loud ones down (see leveler)
   const meter = ctx.createAnalyser(); // listens to the video's own sound, before any level
   meter.fftSize = 4096;
-  itemGain.connect(evenGain).connect(fadeGain).connect(gain).connect(ctx.destination);
+  // A brick-wall limiter after "even volume": a quiet video raised 6 dB can't clip on its loud
+  // moments. Only active while it raises (setEvenGain); otherwise ratio 1 lets everything through.
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.knee.value = 0; limiter.attack.value = 0.002; limiter.release.value = 0.2; limiter.threshold.value = -1; limiter.ratio.value = 1;
+  itemGain.connect(evenGain).connect(limiter).connect(fadeGain).connect(gain).connect(ctx.destination);
   const trackGain = el => { const g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g).connect(itemGain); g.connect(meter); el.volume = 1; return g; };
   const gains = new Map([[v, trackGain(v)], [vNext, trackGain(vNext)], [a, trackGain(a)], [a2, trackGain(a2)]]);
   const allEls = () => [v, vNext, a, a2];
@@ -196,6 +200,7 @@
   const evenGainFor = db => Math.max(EVEN_DOWN, Math.min(EVEN_UP, EVEN_TARGET - db));
   function setEvenGain(db, sec) {
     evenDb = evenOn && db != null ? evenGainFor(db) : 0;
+    limiter.ratio.value = evenDb > 0 ? 20 : 1;
     const x = Math.pow(10, evenDb / 20);
     if (sec) evenGain.gain.setTargetAtTime(x, ctx.currentTime, sec); else { evenGain.gain.cancelScheduledValues(ctx.currentTime); evenGain.gain.value = x; }
   }
