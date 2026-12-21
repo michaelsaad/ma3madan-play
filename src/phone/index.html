@@ -297,6 +297,75 @@
   @keyframes drawer-rtl { from { transform: translateX(100%); } to { transform: none; } }
   .pdrawer-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; font-size: 17px; }
   .pdrawer .pdecks { flex: 1; overflow-y: auto; padding: 0 12px 20px; }
+  /* YouTube search on the phone */
+  .yt-search-btn { width: 100%; min-height: 48px; justify-content: flex-start; gap: 10px; padding: 0 14px; border-radius: 12px; font-weight: 600; }
+  .yt-search-btn[hidden], .yt-results[hidden] { display: none; }
+  .yt-search-btn span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .yt-results { display: flex; flex-direction: column; gap: 4px; }
+  .ytr { display: flex; flex-direction: column; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+  .ytr-main { display: flex; align-items: center; gap: 10px; padding: 6px; min-height: 64px; border: 0; border-radius: 0; background: transparent; justify-content: flex-start; text-align: start; }
+  .ytr-th { width: 96px; flex: none; aspect-ratio: 16 / 9; border-radius: 6px; background: #000 center/cover no-repeat; position: relative; }
+  .ytr-th i { position: absolute; right: 3px; bottom: 3px; padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,.8); color: #fff; font: 600 11px ui-monospace, Consolas, monospace; font-style: normal; }
+  .ytr-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .ytr-tx b { font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ytr-tx small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ytr-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 6px 8px; }
+  .ytr-acts[hidden] { display: none; }
+  .ytr-acts button { min-height: 42px; padding: 0 6px; gap: 4px; font-size: 12.5px; border-radius: 10px; }
+  .ytr-acts button svg { width: 16px; height: 16px; }
+  .ytr-acts button.sent { background: var(--live); border-color: var(--live); color: #fff; }
+  .yt-note { margin: 4px 2px; font-size: 12.5px; color: var(--muted); }
+  .next .nthumb { display: inline-block; width: 40px; aspect-ratio: 16 / 9; vertical-align: middle; border-radius: 4px; background: #000 center/cover no-repeat; margin-inline-end: 6px; }
+  .next .queued { color: var(--gold); font-weight: 600; }
+  #list li.qnext .t::after { content: attr(data-q); margin-inline-start: 6px; font-size: 11px; color: var(--gold); font-weight: 600; }
+  /* laser: the finger draws a red dot on the projector */
+  .plaser[aria-pressed="true"] { color: #ff4040; }
+  body.plaser-on .pslide-main { touch-action: none; outline: 2px solid #ff4040; outline-offset: -2px; }
+  .ldot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #ff3030; box-shadow: 0 0 10px 3px rgba(255,40,40,.7); pointer-events: none; }
+  /* next up */
+  .pnext { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .pnext[hidden] { display: none; }
+  .pnext-pic { width: 84px; flex: none; aspect-ratio: var(--r, 1.7778); border-radius: 6px; background: #000 center/contain no-repeat; display: grid; place-items: center; color: var(--gold); font-size: 20px; }
+  .pnext-t { display: flex; flex-direction: column; min-width: 0; }
+  .pnext-t small { color: var(--muted); font-size: 12px; }
+  .pnext-t b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* search */
+  .psearch .ptree-sheet { max-height: 88dvh; height: 88dvh; }
+  .psearch-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+  .psearch-head > svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+  .psearch-head input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .psearch-list { flex: 1; overflow-y: auto; padding: 8px 10px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .psr { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px; min-height: 56px; border: 0; border-radius: 12px; background: transparent; text-align: start; justify-content: flex-start; }
+  .psr:active, .psr.cur { background: #16274a; }
+  .psr .th { width: 76px; flex: none; aspect-ratio: var(--r, 1.7778); border-radius: 6px; background: #000 center/contain no-repeat; position: relative; }
+  .psr .th i { position: absolute; left: 3px; bottom: 2px; font: 600 11px ui-monospace, Consolas, monospace; font-style: normal; color: #fff; text-shadow: 0 0 3px #000; }
+  .psr .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+  .psr .tx b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .psr .tx small { color: var(--muted); font-size: 12.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .psr .tx em { font-style: normal; color: var(--gold); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .psr.hid { opacity: .55; }
+  .psr-go { min-height: 56px; justify-content: flex-start; gap: 10px; padding: 0 14px; border-radius: 12px; font-weight: 600; }
+  .psearch-list .phint { margin: 12px 6px; }
+  /* reading the notes */
+  .pread { position: fixed; inset: 0; z-index: 92; display: flex; flex-direction: column; background: var(--bg); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .pread[hidden] { display: none; }
+  .pread-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .pread-head #pReadSec { flex: 1; min-width: 0; color: var(--gold); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .pread-text { flex: 1; overflow-y: auto; padding: 18px 18px 24px; white-space: pre-wrap; font-size: var(--pread, 26px); line-height: 1.65; user-select: text; }
+  .pread-text.empty { color: var(--muted); }
+  .pread-nav { padding: 10px; border-top: 1px solid var(--line); }
+  .pread-nav .pbig { min-height: 70px; }
+  /* timer */
+  #pTimer { cursor: pointer; padding: 2px 6px; border-radius: 6px; background: #121a2a; }
+  .ptimer-body { align-items: center; text-align: center; }
+  .ptimer-body small { color: var(--muted); }
+  .pask-body .ptimer-big { font: 700 44px ui-monospace, Consolas, monospace; direction: ltr; }
+  .pask-body .ptimer-big.paused { color: var(--muted); }
+  .pclock { color: var(--muted); font-size: 15px; direction: ltr; }
+  .ptimer-body .prow, .ptimer-body > .pmid { width: 100%; }
+  /* a phone that only watches */
+  body.pviewer #pPlayRow, body.pviewer #pStartRow, body.pviewer #pControls, body.pviewer #pClickMode, body.pviewer #pLaser, body.pviewer .pread-nav { display: none !important; }
+  .pviewer-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #2a3550; color: #c9d2e3; white-space: nowrap; }
   .pnotes { white-space: pre-wrap; font-size: var(--pnotes, 17px); line-height: 1.6; max-height: 40vh; overflow-y: auto; user-select: text; }
   /* PPT in three parts: the show, the sections, the program (the bottom bar switches them) */
   .tabs.ppt-mode { grid-template-columns: .75fr 1fr 1fr 1fr; }
@@ -556,6 +625,8 @@
         <button id="linkVideo"><svg><use href="#i-download"/></svg><span data-s="dlVideo"></span></button>
         <button id="linkMp3"><svg><use href="#i-music"/></svg><span>MP3</span></button>
       </div>
+      <button id="ytSearchBtn" class="yt-search-btn" hidden><svg><use href="#i-search"/></svg><span></span></button>
+      <div id="ytResults" class="yt-results" hidden></div>
       <div id="dlList" class="dl-list"></div>
     </section>
 
@@ -579,6 +650,7 @@
       <button data-a="stop"><svg><use href="#i-stop"/></svg><span data-s="stop"></span></button>
       <button id="cdBtn" class="cd"><svg><use href="#i-timer"/></svg><span id="cdLabel"></span></button>
       <button data-a="karaoke" id="karaokeBtn" class="karaoke"><svg><use href="#i-mic"/></svg><span id="karaokeLabel"></span></button>
+      <button data-a="fadeOut" id="fadeOutBtn"><svg viewBox="0 0 24 24"><path d="M3 6h4v12H3zM9.5 9h3.5v9H9.5zM15.5 12.5H18V18h-2.5zM20.5 15.5H22V18h-1.5z" fill="currentColor"/></svg><span data-s="fadeOut"></span></button>
     </div>
     <!-- The countdown opens right under its button, where the finger is -->
     <div id="cdPanel" class="card cd-panel" hidden>
@@ -620,6 +692,7 @@
         <button id="autoNextBtn" class="tog" data-s="autoNext"></button>
         <button id="loopBtn" class="tog" data-s="loop"></button>
         <button id="subsBtn" class="tog" data-s="subtitles" hidden></button>
+        <button id="evenBtn" class="tog" data-s="evenVolume" hidden></button>
       </div>
     </section>
     
@@ -676,7 +749,8 @@
     <!-- The show, always in sight at the top: the slide, where it is, back/next, black/white/end -->
     <div id="pStage" class="pstage">
       <div id="pSlide" class="pslide-main"><img id="pSlideImg" alt=""><div id="pBlackBand" class="pblack-band" data-s="blackBand" hidden></div><p id="pEmpty" class="pempty" data-s="noDeck"></p></div>
-      <div class="pstage-bar"><span id="pStatus" class="status"></span><b id="pStagePos"></b><span id="pStageSec" dir="auto"></span><span id="pDeck" class="pdeck" dir="auto"></span><span id="pTimer" class="ptimer"></span>
+      <div class="pstage-bar"><span id="pStatus" class="status"></span><span id="pViewer" class="pviewer-tag" data-s="viewOnly" hidden></span><b id="pStagePos"></b><span id="pStageSec" dir="auto"></span><span id="pDeck" class="pdeck" dir="auto"></span><span id="pTimer" class="ptimer" role="button"></span>
+        <button id="pLaser" class="pclick plaser" aria-pressed="false" aria-label="Laser pointer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/></svg></button>
         <button id="pClickMode" class="pclick" aria-pressed="true"><svg><use href="#i-hand"/></svg></button></div>
       <div class="pdock">
         <div id="pPlayRow" class="prow">
@@ -696,9 +770,12 @@
 
     <button id="pChain" class="pchain" hidden><svg><use href="#i-return"/></svg><span dir="auto"></span></button>
 
+    <!-- What the next tap of "next" shows -->
+    <div id="pNext" class="pnext" hidden><span class="pnext-pic"></span><span class="pnext-t"><small data-s="nextUp"></small><b dir="auto"></b></span></div>
+
     <section id="pNotesBox" class="card pnotes-card">
       <h3 class="pnotes-head"><button id="pNotesToggle" class="pnotes-toggle"><svg class="caret"><use href="#i-caret"/></svg><span data-s="notes"></span></button><span class="grow"></span>
-        <button id="pNotesDown" class="ptool" aria-label="Smaller">A−</button><button id="pNotesUp" class="ptool" aria-label="Bigger">A+</button></h3>
+        <button id="pNotesDown" class="ptool" aria-label="Smaller">A−</button><button id="pNotesUp" class="ptool" aria-label="Bigger">A+</button><button id="pNotesRead" class="ptool" aria-label="Read"><svg><use href="#i-expand"/></svg></button></h3>
       <div id="pNotes" class="pnotes" dir="auto"></div>
     </section>
 
@@ -708,6 +785,7 @@
       <div class="prow"><button id="pPreviewResume" class="pmid"><svg><use href="#i-play"/></svg><span></span></button><button id="pPreviewStart" class="pmid primary"><svg><use href="#i-play"/></svg><span data-s="fromStart"></span></button></div>
     </div>
     <div class="psec-title"><b data-s="sections"></b><small id="pSectionsDeck" dir="auto"></small><span class="grow"></span>
+      <button id="pSearchBtn" class="ptool" aria-label="Search"><svg><use href="#i-search"/></svg></button>
       <button id="pProgBtn" class="ptool"><svg><use href="#i-list"/></svg><span data-s="program"></span></button></div>
     <div id="pSections" class="psections"></div>
   </div>
@@ -720,6 +798,35 @@
   <div class="ptree-sheet" role="dialog" aria-modal="true">
     <div class="pask-body"><b id="pAskTitle" dir="auto"></b><p id="pAskText" dir="auto"></p>
       <div class="prow"><button id="pAskNo" class="pmid" data-s="cancel"></button><button id="pAskYes" class="pmid primary"></button></div></div>
+  </div>
+</div>
+<!-- A video in the list: play it now, or right after the one playing -->
+<div id="itemSheet" class="ptree pask" hidden>
+  <div class="ptree-sheet" role="dialog" aria-modal="true">
+    <div class="pask-body"><b id="itemSheetTitle" dir="auto"></b>
+      <div class="prow"><button id="itemNext" class="pmid" data-s="playAfter"></button><button id="itemPlay" class="pmid primary" data-s="playNow"></button></div>
+      <button id="itemCancel" class="pmid" data-s="cancel"></button></div>
+  </div>
+</div>
+<!-- Search the words of the slides; a number goes to that slide -->
+<div id="pSearch" class="ptree psearch" hidden>
+  <div class="ptree-sheet" role="dialog" aria-modal="true">
+    <div class="psearch-head"><svg><use href="#i-search"/></svg><input id="pSearchInput" type="search" data-ph="pSearchPh" dir="auto" autocomplete="off" enterkeyhint="search"><button id="pSearchClose" class="ptool" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <div id="pSearchList" class="psearch-list"></div>
+  </div>
+</div>
+<!-- The notes alone, big, with back and next under them -->
+<div id="pRead" class="pread" hidden>
+  <div class="pread-head"><b id="pReadPos"></b><span id="pReadSec" dir="auto"></span><span id="pReadTimer" class="ptimer"></span><button id="pReadSmaller" class="ptool" aria-label="Smaller">A−</button><button id="pReadBigger" class="ptool" aria-label="Bigger">A+</button><button id="pReadClose" class="ptool" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div id="pReadText" class="pread-text" dir="auto"></div>
+  <div class="prow pread-nav"><button data-p="prev" class="pbig" aria-label="Previous"><svg><use href="#i-left"/></svg></button><button data-p="next" class="pbig" aria-label="Next"><svg><use href="#i-right"/></svg></button></div>
+</div>
+<!-- The show's timer and the time of day -->
+<div id="pTimerSheet" class="ptree pask" hidden>
+  <div class="ptree-sheet" role="dialog" aria-modal="true">
+    <div class="pask-body ptimer-body"><small data-s="showTime"></small><b id="pTimerBig" class="ptimer-big"></b><span id="pClock" class="pclock"></span>
+      <div class="prow"><button id="pTimerReset" class="pmid" data-s="timerReset"></button><button id="pTimerPause" class="pmid primary"></button></div>
+      <button id="pTimerClose" class="pmid" data-s="closeIt"></button></div>
   </div>
 </div>
 <!-- The program, the recents and the lists, from the side -->

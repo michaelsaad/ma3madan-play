@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld('api', {
   updateYtdlp: () => ipcRenderer.invoke('ytdlp-update'),
   onToolSetup: fn => on('tool-setup', fn),
   resolveStream: (url, force) => ipcRenderer.invoke('stream-resolve', url, force),
+  ytSearch: q => ipcRenderer.invoke('yt-search', q),
   streamSpeed: () => ipcRenderer.invoke('stream-speed'),
   openExternal: url => ipcRenderer.send('open-external', url),
 

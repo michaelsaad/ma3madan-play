@@ -808,6 +808,11 @@ ipcMain.handle('stream-resolve', async (_e, url, force) => {
   try { return { ok: true, ...(await youtube.resolveStream(url, force)) }; }
   catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('yt-search', async (_e, q) => {
+  if (typeof q !== 'string') return { ok: false, error: 'bad words' };
+  try { return { ok: true, list: await youtube.search(q) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('ytdlp-update', async () => { settings.ytdlpCheckedAt = Date.now(); saveSettings(); return youtube.updateYtdlp(); });
 
 // Vocal remover

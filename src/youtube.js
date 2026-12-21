@@ -243,6 +243,39 @@ async function resolveStream(url, force) {
   });
 }
 
+// ---------- search (from the phone) ----------
+// YouTube's first results for the words: id, title, length, channel. Only the list (no video
+// details), so it takes a second or two. Kept a few minutes: the same words again are instant.
+const searchCache = new Map();
+async function search(q) {
+  q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  if (q.length < 2) return [];
+  const hit = searchCache.get(q.toLowerCase());
+  if (hit && Date.now() - hit.at < 10 * 60000) return hit.list;
+  const proc = await runYtdlp(['--ignore-config', '--encoding', 'utf-8', '--flat-playlist', '-J', '--no-warnings', '--', 'ytsearch12:' + q]);
+  return new Promise((resolve, reject) => {
+    let out = '', stderr = '';
+    const kill = setTimeout(() => proc.kill(), 20000);
+    proc.stdout.setEncoding('utf8');
+    proc.stdout.on('data', d => { out += d; });
+    proc.stderr.setEncoding('utf8');
+    proc.stderr.on('data', d => { stderr += d; });
+    proc.on('error', e => { clearTimeout(kill); reject(e); });
+    proc.on('close', code => {
+      clearTimeout(kill);
+      if (code !== 0) return reject(new Error(lastError(stderr, code)));
+      try {
+        const list = (JSON.parse(out).entries || [])
+          .filter(e => /^[\w-]{11}$/.test(e.id || '') && e.live_status !== 'is_live')
+          .map(e => ({ id: e.id, title: String(e.title || '').slice(0, 200), duration: Math.round(e.duration || 0), channel: String(e.channel || e.uploader || '').slice(0, 80) }));
+        searchCache.set(q.toLowerCase(), { at: Date.now(), list });
+        if (searchCache.size > 50) searchCache.delete(searchCache.keys().next().value);
+        resolve(list);
+      } catch (e) { reject(e); }
+    });
+  });
+}
+
 async function updateYtdlp() {
   let exe;
   try { exe = await ensureYtdlp(); } catch (e) { return e.message; }
@@ -258,4 +291,4 @@ async function updateYtdlp() {
 
 const isInstalled = () => fs.existsSync(binPath('yt-dlp.exe'));
 
-module.exports = { download, cancelDownload, resolveStream, updateYtdlp, setSetupListener, ensureFfmpeg, isInstalled };
+module.exports = { download, cancelDownload, resolveStream, search, updateYtdlp, setSetupListener, ensureFfmpeg, isInstalled };

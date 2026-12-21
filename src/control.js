@@ -647,7 +647,8 @@ async function playItem(it, { autoplay = true, force = false, startAt = null } =
   }
   cmd('lyrics', { text: null });
   currentLyric = -1; // features.js
-  cmd('load', { ...src, title: it.title || '', audio: isAudio(it), autoplay, startAt, trim: it.trim || null, itemVolume: it.volume || 1, volume: settings.volume ?? 1, muted: !!settings.muted });
+  if (queuedNext === it.id) queuedNext = null;
+  cmd('load', { ...src, title: it.title || '', audio: isAudio(it), autoplay, startAt, trim: it.trim || null, itemVolume: it.volume || 1, volume: settings.volume ?? 1, muted: !!settings.muted, even: settings.evenVolume !== false, loud: it.loudDb ?? null });
   cmd('rate', { r: rate });
   cmd('loop', { on: $('loopChk').checked });
   cmd('subs', { on: settings.subsOn !== false });
@@ -661,9 +662,16 @@ function queueItems() {
   return l ? l.itemIds.map(id => items.find(x => x.id === id)).filter(Boolean) : items;
 }
 function nextItem() {
-  const q = queueItems(), i = q.findIndex(x => x.id === playingId);
-  const n = q.slice(i + 1).find(x => !x.missing);
+  const n = nextUp();
   if (n) playItem(n); else toast(t('lastVideo'));
+}
+// The phone's "fade out": how long (Settings).
+const softEndSec = () => ([3, 5, 8].includes(settings.softEndSec) ? settings.softEndSec : 5);
+// "Play after this" (from the phone): the next one, once, whatever the list's order.
+let queuedNext = null;
+function setQueuedNext(id) {
+  queuedNext = id && items.some(x => x.id === id && !x.missing) && id !== playingId ? id : null;
+  renderNow(); pushRemote();
 }
 function prevItem() {
   const q = queueItems(), i = q.findIndex(x => x.id === playingId);
@@ -773,6 +781,8 @@ $('nowTitle').addEventListener('mouseleave', () => {
 window.addEventListener('resize', () => { const box = $('nowTitle'), s = box.firstElementChild; box.classList.toggle('overflowing', s.scrollWidth > box.clientWidth + 1); });
 
 function nextUp() {
+  const queued = queuedNext && items.find(x => x.id === queuedNext && !x.missing && x.id !== playingId);
+  if (queued) return queued;
   const q = queueItems(), i = q.findIndex(x => x.id === playingId);
   return i >= 0 ? q.slice(i + 1).find(x => !x.missing) : null;
 }
@@ -974,6 +984,11 @@ api.onState(s => {
     const it = items.find(x => x.id === playingId);
     if (it?.source === 'stream' && streamRetried !== it.id) { streamRetried = it.id; playItem(it, { force: true, startAt: s.time }); }
     else toast(t('playError'));
+  }
+  // Even volume: what the engine measured for this video, kept for next time (once it's sure).
+  if (typeof s.loud === 'number' && s.loudSec >= 20) {
+    const it = items.find(x => x.id === playingId);
+    if (it && (it.loudDb == null || Math.abs(it.loudDb - s.loud) >= 0.5)) { it.loudDb = s.loud; save(); }
   }
   if (s.ended && !wasEnded) {
     // Watched to the end: next time it starts from the beginning.
@@ -1379,7 +1394,9 @@ function pushRemote() {
     const slides = out.loaded ? lyricSlides(it) : [];
     const state = {
       lang: LANG, appName: t('appName'),
-      title: out.loaded && it ? it.title : '', next: nextUp()?.title || '',
+      title: out.loaded && it ? it.title : '', next: nextUp()?.title || '', nextId: nextUp()?.id || null, queued: queuedNext,
+      even: settings.evenVolume !== false, softSec: softEndSec(),
+      caps: ['ytsearch', 'playNext', 'fadeOut', 'even'], // what this version can do (the phone adapts)
       loaded: out.loaded, paused: out.paused, buffering: out.buffering, time: out.time, duration: out.duration, rate: out.rate,
       black: !!out.black && !out.audioOnly, frozen: !!out.frozen, volume: out.volume, muted: out.muted,
       playingId, listName: activeList()?.name || '',

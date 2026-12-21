@@ -159,8 +159,11 @@
   const gain = ctx.createGain();
   const itemGain = ctx.createGain();
   const fadeGain = ctx.createGain();
-  itemGain.connect(fadeGain).connect(gain).connect(ctx.destination);
-  const trackGain = el => { const g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g).connect(itemGain); el.volume = 1; return g; };
+  const evenGain = ctx.createGain(); // "even volume": quiet videos up, loud ones down (see leveler)
+  const meter = ctx.createAnalyser(); // listens to the video's own sound, before any level
+  meter.fftSize = 4096;
+  itemGain.connect(evenGain).connect(fadeGain).connect(gain).connect(ctx.destination);
+  const trackGain = el => { const g = ctx.createGain(); ctx.createMediaElementSource(el).connect(g).connect(itemGain); g.connect(meter); el.volume = 1; return g; };
   const gains = new Map([[v, trackGain(v)], [vNext, trackGain(vNext)], [a, trackGain(a)], [a2, trackGain(a2)]]);
   const allEls = () => [v, vNext, a, a2];
   function applyMix(smooth) {
@@ -179,6 +182,46 @@
     g.setValueAtTime(g.value, now);
     if (sec > 0) g.linearRampToValueAtTime(to, now + sec); else g.setValueAtTime(to, now);
   }
+
+  // ---------- even volume ----------
+  // Videos from different places come at very different loudness. While one plays, its sound is
+  // measured (the average power of the parts that aren't silence, like a broadcast meter's
+  // "integrated" reading) and a gain brings it toward one level: at most 6 dB up, 10 dB down,
+  // changing slowly so it's never heard as a jump. What was measured goes back to control.js,
+  // which keeps it with the video: next time it starts at the right level from the first second.
+  const EVEN_TARGET = -20;      // dBFS RMS, about where well-mastered talks and hymns sit
+  const EVEN_UP = 6, EVEN_DOWN = -10;
+  let evenOn = true, evenSum = 0, evenBlocks = 0, evenKnown = null, evenDb = 0;
+  const meterBuf = new Float32Array(meter.fftSize);
+  const evenGainFor = db => Math.max(EVEN_DOWN, Math.min(EVEN_UP, EVEN_TARGET - db));
+  function setEvenGain(db, sec) {
+    evenDb = evenOn && db != null ? evenGainFor(db) : 0;
+    const x = Math.pow(10, evenDb / 20);
+    if (sec) evenGain.gain.setTargetAtTime(x, ctx.currentTime, sec); else { evenGain.gain.cancelScheduledValues(ctx.currentTime); evenGain.gain.value = x; }
+  }
+  function evenStart(known) {
+    evenSum = 0; evenBlocks = 0;
+    evenKnown = typeof known === 'number' && isFinite(known) ? known : null;
+    setEvenGain(evenKnown, 0);
+  }
+  // A sample of the sound every 200 ms while it plays (silence and pauses don't count).
+  setInterval(() => {
+    if (!evenOn || !current || !wantPlay || stalled || v.paused || ctx.state !== 'running') return;
+    meter.getFloatTimeDomainData(meterBuf);
+    let p = 0;
+    for (let i = 0; i < meterBuf.length; i++) p += meterBuf[i] * meterBuf[i];
+    p /= meterBuf.length;
+    if (p < 3e-5) return; // under about −45 dBFS: a pause in the talk, silence between songs
+    evenSum += p; evenBlocks++;
+    // After 3 s of sound: follow what's measured (blended with what was known about this video).
+    if (evenBlocks >= 15) {
+      const now = 10 * Math.log10(evenSum / evenBlocks);
+      const w = evenKnown == null ? 1 : Math.min(1, evenBlocks / 300); // a minute to trust the new reading over the saved one
+      const db = evenKnown == null ? now : evenKnown * (1 - w) + now * w;
+      setEvenGain(db, 2);
+      if (evenBlocks % 25 === 0) push({ loud: +now.toFixed(1), loudSec: Math.round(evenBlocks / 5) });
+    }
+  }, 200);
 
   // ---------- buffering ----------
   function bufferedAhead(el, at = el.currentTime) {
@@ -708,6 +751,7 @@
       speedMbps: ladder && speed.bps ? +(speed.bps / 1e6).toFixed(1) : null,
       stems: stemsMode,
       mix,
+      even: evenOn, evenDb: +evenDb.toFixed(1),
       countdown: countdown ? { until: countdown.until, text: countdown.text, style: countdown.style } : null,
       lyrics: lyricsText || null,
       subs: !!subsUrl,
@@ -740,7 +784,7 @@
       }
       handlers.loadNow(opts);
     },
-    loadNow({ path, title, url, audioUrl, ladder: lad, quality, autoplay, volume, muted, startAt, audio, stems, mix: m, trim: tr, itemVolume, subs, speed: sp }) {
+    loadNow({ path, title, url, audioUrl, ladder: lad, quality, autoplay, volume, muted, startAt, audio, stems, mix: m, trim: tr, itemVolume, subs, speed: sp, even, loud }) {
       pendingLoad = null;
       cancelPauseFade();
       audioOnly = !!audio;
@@ -771,6 +815,8 @@
       setSubs(subs || null);
       if (volume != null) setLevel(volume);
       setItemLevel(itemVolume ?? 1);
+      if (even != null) evenOn = !!even;
+      evenStart(loud);
       if (muted != null) for (const el of allEls()) el.muted = muted;
       wantPlay = !!autoplay;
       fadeGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -798,18 +844,23 @@
       push();
     },
     toggle() { if (current) (wantPlay ? handlers.pause : handlers.play)(); },
-    stop() {
+    // sec: a longer, gentler ending ("fade out" from the phone), picture and sound together,
+    // sound-only too.
+    stop({ sec } = {}) {
       clearTimeout(pendingLoad);
       wantPlay = false;
       setFreeze(false);
+      const f = sec > 0 ? Math.min(15, sec) : fadeSec;
+      if (sec > 0) document.body.style.setProperty('--fade', f + 's');
       setBlack(true);
-      const reset = () => { cancelPauseFade(); holdAll(); for (const el of tracks()) el.currentTime = trim.start || 0; endedFlag = false; endFading = false; push(); };
-      if (fadeSec > 0 && current && !audioOnly) {
-        fadeAudio(0, fadeSec);
+      const reset = () => { cancelPauseFade(); holdAll(); for (const el of tracks()) el.currentTime = trim.start || 0; endedFlag = false; endFading = false; if (sec > 0) setFade(fadeSec); push(); };
+      if (f > 0 && current && (!audioOnly || sec > 0)) {
+        fadeAudio(0, f);
         cancelPauseFade();
-        pauseTimer = setTimeout(() => { pauseTimer = null; reset(); }, fadeSec * 1000);
+        pauseTimer = setTimeout(() => { pauseTimer = null; reset(); }, f * 1000);
       } else reset();
     },
+    even({ on }) { evenOn = !!on; setEvenGain(evenOn && evenBlocks >= 15 ? 10 * Math.log10(evenSum / evenBlocks) : evenKnown, 0.5); push(); },
     freeze({ on }) { setFreeze(on ?? !frozen); },
     frame({ n }) {
       if (!current || audioOnly) return;

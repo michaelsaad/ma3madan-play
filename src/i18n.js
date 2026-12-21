@@ -2,6 +2,8 @@
 const STRINGS = {
   en: {
     sAudioStandby: "Standby screen for sound only",
+    sEven: "Even volume", sEvenHint: "Quiet videos a little louder, loud ones softer, so each one sounds about the same.",
+    sSoftEnd: "Fade out from the phone", sSoftEndHint: "How long the phone's Fade out button takes to end a video.",
     sAudioStandbyHint: "MP3s and voice notes show the standby screen. Off: the screens stay as they are (slides, the desktop…)",
     updateAvailableTip: "Version {v} is available. Click to see what’s new.",
     whatsNew: "What’s new in {v}",
@@ -382,6 +384,8 @@ const STRINGS = {
   },
   ar: {
     sAudioStandby: "شاشة الانتظار مع الصوت فقط",
+    sEven: "صوت متساوٍ", sEvenHint: "يرفع الفيديوهات الهادئة قليلًا ويخفض العالية، فيكون صوتها متقاربًا.",
+    sSoftEnd: "الإنهاء التدريجي من الموبايل", sSoftEndHint: "المدة التي يستغرقها زر «إنهاء تدريجي» في الموبايل لإنهاء الفيديو.",
     sAudioStandbyHint: "ملفات MP3 والرسائل الصوتية تعرض شاشة الانتظار. عند الإيقاف: تبقى الشاشات كما هي (الشرائح، سطح المكتب…)",
     updateAvailableTip: "الإصدار {v} متاح. اضغط لعرض الجديد.",
     whatsNew: "الجديد في {v}",

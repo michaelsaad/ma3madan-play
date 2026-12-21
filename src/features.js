@@ -392,6 +392,8 @@ function showSettings() {
         <div id="sbTextRow" class="set-sub" ${sb.kind === 'text' ? '' : 'hidden'}>
           <textarea id="sbText" dir="auto" rows="2" placeholder="${escapeHtml(t('sbTextPh'))}">${escapeHtml(sb.text || '')}</textarea>
         </div>
+        ${sw('evenVolume', s.evenVolume !== false, t('sEven'), t('sEvenHint'))}
+        <div class="set-row"><span>${escapeHtml(t('sSoftEnd'))}<small>${escapeHtml(t('sSoftEndHint'))}</small></span>${seg('softEnd', [[3, '3 s'], [5, '5 s'], [8, '8 s']], softEndSec())}</div>
         ${sw('audioStandby', s.audioStandby !== false, t('sAudioStandby'), t('sAudioStandbyHint'))}
         ${sw('resume', s.resume !== false, t('sResume'), t('sResumeHint'))}
       </section>
@@ -415,6 +417,7 @@ function showSettings() {
     const v = b.dataset.v;
     if (g.dataset.k === 'theme') setTheme(v);
     else if (g.dataset.k === 'lang') { setLang(v); showSettings(); }
+    else if (g.dataset.k === 'softEnd') { settings.softEndSec = Number(v); api.setSetting('softEndSec', Number(v)); pushRemote(); }
     else if (g.dataset.k === 'fade') { settings.fadeSec = Number(v); api.setSetting('fadeSec', Number(v)); cmd('fade', { sec: Number(v) }); }
     else if (g.dataset.k === 'standby') {
       settings.standby = { ...(settings.standby || {}), kind: v }; api.setSetting('standby', settings.standby); applyStandby();
@@ -422,7 +425,7 @@ function showSettings() {
       if (v === 'image' && !settings.standby.image) $('sbImagePick').click();
     }
   };
-  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); pushRemote(); };
+  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); pushRemote(); };
   $('sbImagePick').onclick = async () => {
     const p = await api.pickImage(t('sbImage'));
     if (!p) return;
@@ -465,6 +468,11 @@ function renderRemoteBtn() {
 LinkPage.onStatus = s => { link = s; renderRemoteBtn(); renderRemoteModal(); };
 LinkPage.onMessage = async m => {
   if (m.type === 'cmd' && m.cmd && typeof m.cmd.action === 'string') remoteCommand(m.cmd);
+  // YouTube search from the phone: just that phone gets the results.
+  else if (m.type === 'ytsearch' && typeof m.q === 'string') {
+    const r = await api.ytSearch(m.q);
+    LinkPage.send({ type: 'ytsearch', peer: m.peer, q: m.q, ok: r.ok, error: r.ok ? '' : String(r.error || '').slice(0, 200), list: r.ok ? r.list : [] });
+  }
   else if (m.type === 'thumb' && typeof m.id === 'string') {
     const data = await thumbData(m.id);
     if (data) LinkPage.send({ type: 'thumb', peer: m.peer, id: m.id, v: m.v, data });
@@ -652,12 +660,16 @@ async function remoteCommand(c) {
     case 'seek': if (typeof c.t === 'number' && isFinite(c.t)) cmd('seek', { t: c.t }); break;
     case 'mark': if (Number.isInteger(c.i)) goToMark(c.i); break;
     case 'addMark': addMark({ rename: false }); break;
+    // The phone's "fade out": a slow ending, picture and sound together, then standby.
+    case 'fadeOut': if (out.loaded) cmd('stop', { sec: softEndSec() }); break;
+    case 'playNext': setQueuedNext(typeof c.id === 'string' ? c.id : null); break;
+    case 'even': settings.evenVolume = !!c.on; api.setSetting('evenVolume', !!c.on); cmd('even', { on: !!c.on }); break;
     // A YouTube link pasted on the phone: play it now (online), or download it.
     case 'link': {
       const url = String(c.url || '').trim();
       if (!/^https?:\/\/\S+$/i.test(url) || url.length > 500) break;
       if (c.mode === 'video' || c.mode === 'mp3') startDownload(url, c.mode);
-      else addStream(url, { play: true });
+      else addStream(url, { play: c.mode !== 'add' });
       break;
     }
     case 'cancelDownload': if (downloads.has(c.id)) api.downloadCancel(c.id); break;

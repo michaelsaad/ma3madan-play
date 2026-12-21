@@ -27,7 +27,9 @@ const S = {
     vocalRemover: 'Vocal remover', presetKaraoke: 'Karaoke', presetOriginal: 'Original', presetVocals: 'Vocals only', vocalsLabel: 'Vocals', musicLabel: 'Music',
     screensTitle: 'Screens', thisWindow: 'This window', allScreens: 'All screens', screenN: 'Screen {n}', fullscreen: 'Full screen',
     audioStandby: 'Standby screen for sound only',
-    linkPh: 'Paste a YouTube link', paste: 'Paste', playNow: 'Play now', dlVideo: 'Download', sent: 'Sent ✓',
+    linkPh: 'YouTube link, or words to search', paste: 'Paste', playNow: 'Play now', dlVideo: 'Download', sent: 'Sent ✓',
+    ytSearch: 'Search YouTube: “{q}”', ytSearching: 'Searching YouTube…', ytNone: 'Nothing found on YouTube', ytFailed: 'YouTube search didn’t work: {e}', ytOld: 'Update Ma3madan Play on the computer to search YouTube from here.',
+    addToList: 'Add', fadeOut: 'Fade out', evenVolume: 'Even volume', playAfter: 'Play after this', queuedTag: 'next', nextQueued: 'Next (you picked): ',
     countdown: 'Countdown', cdStop: 'Stop the countdown', cdMsgPh: 'Message above the time', cdStart: 'Start', cdSound: 'Sound',
     cdLook_ring: 'Ring', cdLook_sand: 'Hourglass', cdLook_flip: 'Flip', cdLook_big: 'Bar', cdLook_corner: 'Corner',
     karaoke: 'Karaoke', removeVocals: 'No vocals', separating: 'Separating… {n}%',
@@ -59,6 +61,12 @@ const S = {
     replaceTitle: 'Another presentation is showing', replaceQ: '“{a}” is on the screen now. Show “{b}” instead?',
     startTitle: 'Show it?', startAtQ: 'Show “{name}” from slide {n}?',
     leaveNamed: 'Leave “{name}”', backTo: 'Back to {name}', onScreen: 'On screen', upNext: 'Next',
+    nextUp: 'Next', nextAnim: 'Next: an animation on this slide ({a} of {b})', nextEnd: 'Next: the end of the show',
+    pSearchPh: 'Words on a slide, or its number', searchNone: 'Nothing found', searchHint: 'Search the words on the slides, the notes and the sections. Type a number to go to that slide.',
+    goSlide: 'Go to slide {n}', searchOld: 'Update Ma3madan PPT on the computer to search all the words: these are the slide titles.',
+    laserOn: 'Laser: move your finger on the slide', laserOff: 'Laser off',
+    showTime: 'Show time', timerReset: 'Reset', timerPause: 'Pause', timerResume: 'Resume', closeIt: 'Close', clockNow: 'Now {t}',
+    viewOnly: 'View only', viewOnlyHint: 'This phone is set to view only on the computer',
   },
   ar: {
     standby: 'شاشة الانتظار', freeze: 'تثبيت', stop: 'إيقاف', lyrics: 'الكلمات', hide: 'إخفاء', marks: 'نقاط الفيديو', addHere: '+ هنا',
@@ -79,7 +87,9 @@ const S = {
     vocalRemover: 'إزالة الصوت', presetKaraoke: 'كاريوكي', presetOriginal: 'الأصلي', presetVocals: 'الغناء فقط', vocalsLabel: 'الغناء', musicLabel: 'الموسيقى',
     screensTitle: 'الشاشات', thisWindow: 'هذه النافذة', allScreens: 'كل الشاشات', screenN: 'شاشة {n}', fullscreen: 'ملء الشاشة',
     audioStandby: 'شاشة الانتظار مع الصوت فقط',
-    linkPh: 'الصق رابط يوتيوب', paste: 'لصق', playNow: 'تشغيل الآن', dlVideo: 'تحميل', sent: 'تم ✓',
+    linkPh: 'رابط يوتيوب، أو كلمات للبحث', paste: 'لصق', playNow: 'تشغيل الآن', dlVideo: 'تحميل', sent: 'تم ✓',
+    ytSearch: 'ابحث في يوتيوب: «{q}»', ytSearching: 'جارٍ البحث في يوتيوب…', ytNone: 'لا توجد نتائج في يوتيوب', ytFailed: 'تعذر البحث في يوتيوب: {e}', ytOld: 'حدّث «معمدان بلاي» على الكمبيوتر للبحث في يوتيوب من هنا.',
+    addToList: 'إضافة', fadeOut: 'إنهاء تدريجي', evenVolume: 'صوت متساوٍ', playAfter: 'تشغيل بعد الحالي', queuedTag: 'التالي', nextQueued: 'التالي (اخترته): ',
     countdown: 'عدّ تنازلي', cdStop: 'إيقاف العدّ', cdMsgPh: 'رسالة فوق الوقت', cdStart: 'ابدأ', cdSound: 'صوت',
     cdLook_ring: 'دائرة', cdLook_sand: 'ساعة رملية', cdLook_flip: 'أرقام', cdLook_big: 'شريط', cdLook_corner: 'الركن',
     karaoke: 'كاريوكي', removeVocals: 'إزالة الصوت', separating: 'جارٍ الفصل… {n}%',
@@ -110,6 +120,12 @@ const S = {
     replaceTitle: 'هناك عرض آخر على الشاشة', replaceQ: '«{a}» على الشاشة الآن. عرض «{b}» بدلًا منه؟',
     startTitle: 'عرضه؟', startAtQ: 'عرض «{name}» من شريحة {n}؟',
     leaveNamed: 'خروج من «{name}»', backTo: 'رجوع إلى {name}', onScreen: 'على الشاشة', upNext: 'التالي',
+    nextUp: 'التالي', nextAnim: 'التالي: حركة في نفس الشريحة ({a} من {b})', nextEnd: 'التالي: نهاية العرض',
+    pSearchPh: 'كلمات من شريحة، أو رقمها', searchNone: 'لا توجد نتائج', searchHint: 'ابحث في كلمات الشرائح والملاحظات والأقسام. اكتب رقمًا للذهاب لتلك الشريحة.',
+    goSlide: 'اذهب إلى شريحة {n}', searchOld: 'حدّث «معمدان بي بي تي» على الكمبيوتر للبحث في كل الكلمات: هذه عناوين الشرائح فقط.',
+    laserOn: 'الليزر: حرّك إصبعك على الشريحة', laserOff: 'تم إيقاف الليزر',
+    showTime: 'وقت العرض', timerReset: 'تصفير', timerPause: 'إيقاف مؤقت', timerResume: 'استئناف', closeIt: 'إغلاق', clockNow: 'الساعة {t}',
+    viewOnly: 'مشاهدة فقط', viewOnlyHint: 'هذا الموبايل مضبوط على المشاهدة فقط من الكمبيوتر',
   },
 };
 let lang = /^ar\b/i.test(navigator.language) ? 'ar' : 'en';
@@ -354,6 +370,8 @@ function wireChannels(ctl, img, c, target, my) {
     if (m.type === 'state' && conns[m.app]) conns[m.app].onState(m.state);
     else if (m.type === 'thumb' && conns[m.app]) arrived(m);
     else if (m.type === 'deck' && conns[m.app]?.onDeck) conns[m.app].onDeck(m);
+    else if (m.type === 'search' && conns[m.app]?.onSearch) conns[m.app].onSearch(m);
+    else if (m.type === 'ytsearch' && conns[m.app]?.onYtSearch) conns[m.app].onYtSearch(m);
   };
   const whole = MaLink.assembler();
   // Only real pictures are shown (nothing else can slip into the page through them).
@@ -599,6 +617,7 @@ function applyThumb(id, v) {
   const el = document.querySelector(`#list li[data-id="${CSS.escape(id)}"] .th`);
   const data = thumbs.get(id + ':' + v);
   if (el && data) { el.style.backgroundImage = `url('${data}')`; el.innerHTML = ''; }
+  if (id === st.nextId) renderNextUp();
 }
 
 document.addEventListener('click', e => {
@@ -611,7 +630,7 @@ $('vol').addEventListener('input', e => { clearTimeout(volTimer); volTimer = set
 function render() {
   if (st.lang && st.lang !== lang && currentTab === 'play') setLang(st.lang);
   $('title').textContent = st.title || t('nothing');
-  $('next').textContent = st.next ? t('next') + st.next : '';
+  renderNextUp();
   $('playBtn').querySelector('use').setAttribute('href', st.paused === false ? '#i-pause' : '#i-play');
   $('blackBtn').classList.toggle('on', !!st.black);
   $('freezeBtn').classList.toggle('on', !!st.frozen);
@@ -625,14 +644,14 @@ function render() {
   $('count').textContent = st.items ? t('videos', { n: st.items.length }) : '';
   const list = $('list');
   // Rebuild the list only when it changed (the state arrives several times a second while playing).
-  const listKey = JSON.stringify([st.items, st.playingId, query, lang]);
+  const listKey = JSON.stringify([st.items, st.playingId, st.queued, query, lang]);
   if (list.dataset.key !== listKey) {
     list.dataset.key = listKey;
     list.innerHTML = shownItems().map(it => `
-      <li data-id="${esc(it.id)}" class="${it.id === st.playingId ? 'playing' : ''} ${it.missing ? 'missing' : ''}">
+      <li data-id="${esc(it.id)}" class="${it.id === st.playingId ? 'playing' : ''} ${it.missing ? 'missing' : ''} ${it.id === st.queued ? 'qnext' : ''}" data-q="${esc(t('queuedTag'))}">
         <span class="th">${it.thumb ? '' : '<svg><use href="#i-music"/></svg>'}</span>
         <span class="t" dir="auto">${esc(it.loading ? t('adding') : it.title)}${it.online && !it.loading ? `<small class="sub">${esc(t('online'))}</small>` : ''}</span><span class="d">${it.duration ? fmt(it.duration) : ''}</span></li>`).join('');
-    for (const li of list.querySelectorAll('li')) li.onclick = () => send({ action: 'play', id: li.dataset.id });
+    for (const li of list.querySelectorAll('li')) holdOrTap(li, () => send({ action: 'play', id: li.dataset.id }), () => itemMenu(li.dataset.id));
     // Thumbnails come over the same connection, once each.
     for (const it of st.items || []) {
       if (!it.thumb) continue;
@@ -693,7 +712,12 @@ const openSecs = new Set(); // sections opened ("path|index")
 const openGroups = new Set(['program', 'open']);
 const caps = k => (pst.caps || []).includes(k); // what this computer's version can do
 let lastMove = 0;
+// Set to "view only" on the computer: this phone watches, its buttons are gone.
+const isViewer = () => !!link.current?.deviceId && (pst.viewers || []).includes(link.current.deviceId);
 function psend(cmd) {
+  if (isViewer()) { flashLost(t('viewOnlyHint')); return false; }
+  // Which phone (the computer may have it on "view only").
+  if (link.current?.deviceId) cmd = { ...cmd, dev: link.current.deviceId };
   // Back and next: one move per tap, however quick a double tap (the second is dropped).
   if (cmd.action === 'next' || cmd.action === 'prev') { if (Date.now() - lastMove < 250) return false; lastMove = Date.now(); }
   const ok = conns.ppt.send({ type: 'cmd', cmd });
@@ -728,6 +752,7 @@ let pview = null; // { path, name, slide, deck }
 // A tap on the slide clicks it on the projector (links, buttons, videos). The small hand in the
 // bar under the slide turns that off and on.
 let clickMode = true;
+let laser = false, laserSent = 0, laserPending = null, laserTimer = null; // the laser pointer (below)
 function previewDeck(it) {
   closeDrawer();
   if (showOf() && it.path === showOf().path) { pview = null; renderPpt(); return; }
@@ -841,6 +866,14 @@ function renderPpt() {
   $('pNotes').classList.toggle('empty', !pst.notes);
   // The next slide's big picture comes ahead, so moving on shows it at once.
   if (live && n < d.slides.length) pthumb(n + 1, 'big');
+  renderNext(live ? s : null, d);
+  document.body.classList.toggle('pviewer', isViewer());
+  $('pViewer').hidden = !isViewer();
+  if (isViewer() && laser) setLaser(false);
+  $('pLaser').hidden = !live || !caps('laser');
+  $('pLaser').setAttribute('aria-pressed', String(laser));
+  if (!$('pRead').hidden) renderRead();
+  if (!$('pTimerSheet').hidden) tickPptTimer();
   renderPptSections();
   if (!$('pDrawer').hidden) renderPptDecks();
   renderStatus();
@@ -926,15 +959,184 @@ function renderPptDecks() {
 $('pPreviewClose').onclick = () => { pview = null; renderPpt(); };
 conns.ppt.onDeck = m => { if (pview && m.path === pview.path && m.deck && Array.isArray(m.deck.slides)) { pview.deck = m.deck; renderPpt(); } };
 
-// The show's timer, counted here between updates.
+// The show's timer, counted here between updates. A tap opens it big, with the time of day,
+// pause and reset.
 function tickPptTimer() {
   const tm = pst.timer;
   const live = !!showOf();
   $('pTimer').hidden = !live || !tm;
-  if (!live || !tm) return;
+  if (!live || !tm) { if (!$('pTimerSheet').hidden) $('pTimerSheet').hidden = true; $('pReadTimer').textContent = ''; return; }
   // The computer sends how long it has run (clocks differ): count on from there unless paused.
-  $('pTimer').textContent = fmt((tm.elapsed + (tm.running ? Date.now() - pat : 0)) / 1000);
+  const txt = fmt((tm.elapsed + (tm.running ? Date.now() - pat : 0)) / 1000);
+  $('pTimer').textContent = txt;
+  $('pReadTimer').textContent = txt;
+  if ($('pTimerSheet').hidden) return;
+  $('pTimerBig').textContent = txt;
+  $('pTimerBig').classList.toggle('paused', !tm.running);
+  $('pClock').textContent = t('clockNow', { t: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) });
+  $('pTimerPause').textContent = t(tm.running ? 'timerPause' : 'timerResume');
+  $('pTimerReset').hidden = $('pTimerPause').hidden = isViewer();
 }
+$('pTimer').onclick = () => { $('pTimerSheet').hidden = false; tickPptTimer(); };
+$('pTimerClose').onclick = () => { $('pTimerSheet').hidden = true; };
+$('pTimerSheet').addEventListener('click', e => { if (e.target === $('pTimerSheet')) $('pTimerSheet').hidden = true; });
+$('pTimerPause').onclick = () => psend({ action: 'timerPause' });
+$('pTimerReset').onclick = () => psend({ action: 'timerReset' });
+
+// ---------- what "next" shows ----------
+// Another animation on this slide, the next slide (its picture and title), or the end.
+function renderNext(s, d) {
+  const box = $('pNext');
+  if (!s || !d) { box.hidden = true; return; }
+  box.hidden = false;
+  box.style.setProperty('--r', String(d.ratio));
+  const pic = box.querySelector('.pnext-pic'), label = box.querySelector('b'), small = box.querySelector('small');
+  if (s.clicks && (s.click || 0) < s.clicks) {
+    small.textContent = t('nextUp');
+    label.textContent = t('nextAnim', { a: (s.click || 0) + 1, b: s.clicks });
+    pic.style.backgroundImage = ''; pic.textContent = '✦'; pic.dataset.th = '';
+    return;
+  }
+  // The next one that shows (hidden slides are skipped by the show).
+  let n = s.slide + 1;
+  while (n <= d.slides.length && d.slides[n - 1]?.h) n++;
+  if (n > d.slides.length) {
+    small.textContent = t('nextUp'); label.textContent = t('nextEnd');
+    pic.style.backgroundImage = ''; pic.textContent = '■'; pic.dataset.th = '';
+    return;
+  }
+  const id = `${n}|small|${d.path}`, data = pthumb(n, 'small', d);
+  pic.textContent = ''; pic.dataset.th = id;
+  pic.style.backgroundImage = data ? `url('${data}')` : '';
+  small.textContent = `${t('nextUp')} · ${n}`;
+  label.textContent = d.slides[n - 1]?.t || '';
+}
+$('pNext').onclick = () => psend({ action: 'next' });
+
+// ---------- search ----------
+// Typed words go to the computer, which looks in every word of the slides (and the notes and the
+// section names) of the live presentation, then the program; the answer comes to this phone only.
+// A number is "go to that slide". An older computer: the slide titles here.
+let searchQ = '', searchTimer = null, searchRes = null;
+conns.ppt.onSearch = m => { if (m.q === searchQ && Array.isArray(m.results)) { searchRes = m.results; renderSearch(); } };
+function openSearch() {
+  $('pSearch').hidden = false;
+  renderSearch();
+  setTimeout(() => $('pSearchInput').focus(), 60);
+}
+const closeSearch = () => { $('pSearch').hidden = true; $('pSearchInput').blur(); };
+$('pSearchBtn').onclick = openSearch;
+$('pSearchClose').onclick = closeSearch;
+$('pSearch').addEventListener('click', e => { if (e.target === $('pSearch')) closeSearch(); });
+$('pSearchInput').addEventListener('input', e => {
+  searchQ = e.target.value.trim();
+  searchRes = null;
+  clearTimeout(searchTimer);
+  if (caps('search') && searchQ.length >= 2 && !/^\d+$/.test(searchQ)) searchTimer = setTimeout(() => conns.ppt.send({ type: 'search', q: searchQ }), 220);
+  renderSearch();
+});
+$('pSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('pSearchList').querySelector('button'); if (first) first.click(); } });
+function renderSearch() {
+  const box = $('pSearchList'), s = showOf(), d = pst.deck;
+  const live = s && d && d.path === s.path ? d : null;
+  const q = searchQ;
+  let html = '';
+  const num = /^\d+$/.test(q) ? Number(q) : 0;
+  const target = live || (pview?.deck) || d;
+  if (num && target && num <= target.slides.length) {
+    html += `<button class="psr-go primary" data-path="${esc(target.path)}" data-n="${num}"><svg><use href="#i-play"/></svg>${esc(t('goSlide', { n: num }))} · <span dir="auto">${esc(target.slides[num - 1]?.t || '')}</span></button>`;
+  }
+  let list = null;
+  if (!num && q.length >= 2) {
+    if (caps('search')) list = searchRes;
+    else if (target) { // titles only
+      const f = q.toLowerCase();
+      list = target.slides.map((x, i) => ({ path: target.path, name: target.name, n: i + 1, t: x.t, sec: '', snip: '', h: x.h })).filter(x => (x.t || '').toLowerCase().includes(f));
+      html += `<p class="phint">${esc(t('searchOld'))}</p>`;
+    }
+  }
+  if (list) {
+    if (!list.length) html += `<p class="phint">${esc(t('searchNone'))}</p>`;
+    for (const r of list) {
+      const deck = r.path === d?.path ? d : r.path === pview?.path && pview.deck ? pview.deck : null;
+      const data = deck ? pthumb(r.n, 'small', deck) : null;
+      const here = live && r.path === live.path && r.n === s.slide;
+      const other = !(live && r.path === live.path);
+      html += `<button class="psr ${here ? 'cur' : ''} ${r.h ? 'hid' : ''}" data-path="${esc(r.path)}" data-n="${r.n}" data-name="${esc(r.name)}" style="--r:${deck?.ratio || 1.7778}">
+        <span class="th" ${deck ? `data-th="${esc(`${r.n}|small|${r.path}`)}"` : ''} ${data ? `style="background-image:url('${data}')"` : ''}><i>${r.n}</i></span>
+        <span class="tx"><b dir="auto">${esc(r.t || r.snip || '')}</b>${r.snip && r.snip !== r.t ? `<small dir="auto">${esc(r.snip)}</small>` : ''}${other || r.sec ? `<em dir="auto">${esc([other ? r.name : '', r.sec].filter(Boolean).join(' · '))}</em>` : ''}</span></button>`;
+    }
+  } else if (!num && q.length >= 2) html += '<p class="phint">…</p>';
+  if (!q) html += `<p class="phint">${esc(t('searchHint'))}</p>`;
+  box.innerHTML = html;
+  for (const b of box.querySelectorAll('[data-n]')) b.onclick = () => {
+    const path = b.dataset.path, n = Number(b.dataset.n);
+    closeSearch();
+    if (showOf() && showOf().path === path) psend({ action: 'go', n });
+    else startDeck(path, b.dataset.name || (pview?.path === path ? pview.name : pst.deck?.name) || '', n, true);
+  };
+}
+
+// ---------- the laser pointer ----------
+// On: a finger on the slide moves a red dot on the projector (no swipe, no click meanwhile).
+function setLaser(on) {
+  laser = on;
+  document.body.classList.toggle('plaser-on', on);
+  if (!on) { stopLaser(); }
+  $('pLaser').setAttribute('aria-pressed', String(on));
+}
+$('pLaser').onclick = () => { setLaser(!laser); flashLost(t(laser ? 'laserOn' : 'laserOff')); };
+// Where on the slide itself (0..1), or null off it.
+function slideSpot(x, y) {
+  const p = onSlide(x, y), ratio = pst.deck?.ratio || p.w / p.h;
+  let w = p.w, h = w / ratio;
+  if (h > p.h) { h = p.h; w = h * ratio; }
+  const sx = (p.x - (p.w - w) / 2) / w, sy = (p.y - (p.h - h) / 2) / h;
+  return { sx, sy, px: p.x, py: p.y, inside: sx >= 0 && sx <= 1 && sy >= 0 && sy <= 1 };
+}
+function laserMove(x, y) {
+  const sp = slideSpot(x, y);
+  let dot = $('pSlide').querySelector('.ldot');
+  if (!sp.inside) { if (dot) dot.remove(); laserSendNow(null); return; }
+  if (!dot) { dot = document.createElement('i'); dot.className = 'ldot'; $('pSlide').appendChild(dot); }
+  dot.style.left = sp.px + 'px'; dot.style.top = sp.py + 'px';
+  // At most one message every 40 ms (the last spot always goes).
+  laserPending = { sx: +sp.sx.toFixed(4), sy: +sp.sy.toFixed(4) };
+  const wait = 40 - (Date.now() - laserSent);
+  if (wait <= 0) laserSendNow(laserPending);
+  else if (!laserTimer) laserTimer = setTimeout(() => { laserTimer = null; if (laserPending) laserSendNow(laserPending); }, wait);
+}
+function laserSendNow(p) {
+  laserSent = Date.now(); laserPending = null;
+  conns.ppt.send({ type: 'cmd', cmd: p ? { action: 'laser', sx: p.sx, sy: p.sy, dev: link.current?.deviceId } : { action: 'laser', off: 1, dev: link.current?.deviceId } });
+}
+function stopLaser() {
+  clearTimeout(laserTimer); laserTimer = null; laserPending = null;
+  $('pSlide').querySelector('.ldot')?.remove();
+  if (showOf()) laserSendNow(null);
+}
+$('pSlide').addEventListener('pointerdown', e => { if (laser && showOf()) { e.preventDefault(); $('pSlide').setPointerCapture?.(e.pointerId); laserMove(e.clientX, e.clientY); } });
+$('pSlide').addEventListener('pointermove', e => { if (laser && showOf() && (e.buttons || e.pointerType === 'touch')) laserMove(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) $('pSlide').addEventListener(ev, () => { if (laser) stopLaser(); });
+
+// ---------- the notes, big, to read from ----------
+function renderRead() {
+  const s = showOf(), d = pst.deck;
+  if (!s) { $('pRead').hidden = true; return; }
+  const secs = d?.sections || [];
+  $('pReadPos').textContent = `${s.slide} / ${s.count}`;
+  $('pReadSec').textContent = secs.find(x => s.slide >= x.first && s.slide < x.first + x.count)?.name || '';
+  const el = $('pReadText');
+  const txt = pst.notes || t('noNotes');
+  if (el.textContent !== txt) { el.textContent = txt; el.scrollTop = 0; }
+  el.classList.toggle('empty', !pst.notes);
+}
+const setRead = px => { px = Math.max(16, Math.min(56, px)); store.set('pread', px); document.documentElement.style.setProperty('--pread', px + 'px'); };
+setRead(store.get('pread', 26));
+$('pNotesRead').onclick = () => { $('pRead').hidden = false; renderRead(); };
+$('pReadClose').onclick = () => { $('pRead').hidden = true; };
+$('pReadBigger').onclick = () => setRead(store.get('pread', 26) + 3);
+$('pReadSmaller').onclick = () => setRead(store.get('pread', 26) - 3);
 setInterval(tickPptTimer, 500);
 
 // Swipe left or right on the slide: next or back. A tap clicks it on the projector.
@@ -951,6 +1153,7 @@ function onSlide(x, y) {
 $('pSlide').addEventListener('touchstart', e => { if (e.touches.length === 1) touch = onSlide(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 $('pSlide').addEventListener('touchend', e => {
   if (!touch || !showOf()) return;
+  if (laser) { touch = null; return; }
   const end = onSlide(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
   const dx = end.x - touch.x, dy = end.y - touch.y;
   touch = null;
@@ -1007,7 +1210,7 @@ screen.orientation?.addEventListener?.('change', () => setTimeout(applyTurn, 50)
 addEventListener('orientationchange', () => setTimeout(applyTurn, 50));
 applyTurn();
 $('pSlide').addEventListener('click', e => {
-  if (!showOf() || !clickMode || Date.now() - swiped < 600 || e.target.closest('button')) return;
+  if (!showOf() || !clickMode || laser || Date.now() - swiped < 600 || e.target.closest('button')) return;
   // Where on the slide itself: it sits letterboxed in its box.
   const p = onSlide(e.clientX, e.clientY), ratio = pst.deck?.ratio || p.w / p.h;
   let w = p.w, h = w / ratio;
@@ -1023,7 +1226,7 @@ $('pSlide').addEventListener('click', e => {
   setTimeout(() => dot.remove(), 600);
 });
 document.addEventListener('click', e => {
-  const b = e.target.closest('#p-remoteUi [data-p]');
+  const b = e.target.closest('#p-remoteUi [data-p], #pRead [data-p]');
   if (b) psend({ action: b.dataset.p });
   // Black and white: that screen, or back to the slide when it's on already.
   const sc = e.target.closest('#p-remoteUi [data-screen]');
@@ -1065,7 +1268,90 @@ $('searchInput').addEventListener('input', e => { query = e.target.value; render
 
 // A YouTube link: Play now (online), or download it to the computer.
 const isLink = v => /^https?:\/\/\S+\.\S+/i.test(v.trim());
-function renderLinkActions() { $('linkActions').hidden = !isLink($('linkInput').value); }
+function renderLinkActions() {
+  const v = $('linkInput').value.trim();
+  $('linkActions').hidden = !isLink(v);
+  // Words, not a link: search YouTube (on the computer, which has yt-dlp).
+  const words = !isLink(v) && v.length >= 2;
+  $('ytSearchBtn').hidden = !words;
+  if (words) $('ytSearchBtn').querySelector('span').textContent = t('ytSearch', { q: v });
+  if (!v) { ytQ = ''; $('ytResults').hidden = true; $('ytResults').innerHTML = ''; }
+}
+// ---------- YouTube search ----------
+let ytQ = '', ytOpen = -1;
+function ytSearch() {
+  const q = $('linkInput').value.trim();
+  if (isLink(q) || q.length < 2) return;
+  $('linkInput').blur();
+  ytQ = q; ytOpen = -1;
+  const box = $('ytResults');
+  box.hidden = false;
+  if (!(st.caps || []).includes('ytsearch')) { box.innerHTML = `<p class="yt-note">${esc(t('ytOld'))}</p>`; return; }
+  box.innerHTML = `<p class="yt-note"><i class="mini-spin"></i> ${esc(t('ytSearching'))}</p>`;
+  if (!conns.play.send({ type: 'ytsearch', q })) box.innerHTML = `<p class="yt-note">${esc(t('notSent'))}</p>`;
+}
+$('ytSearchBtn').onclick = ytSearch;
+$('linkInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (isLink($('linkInput').value)) $('linkPlay').click(); else ytSearch(); } });
+conns.play.onYtSearch = m => {
+  if (m.q !== ytQ) return;
+  const box = $('ytResults');
+  if (!m.ok) { box.innerHTML = `<p class="yt-note">${esc(t('ytFailed', { e: m.error || '' }))}</p>`; return; }
+  const list = (m.list || []).filter(r => /^[\w-]{11}$/.test(r.id));
+  if (!list.length) { box.innerHTML = `<p class="yt-note">${esc(t('ytNone'))}</p>`; return; }
+  box.innerHTML = list.map((r, i) => `<div class="ytr" data-i="${i}">
+    <button class="ytr-main"><span class="ytr-th" style="background-image:url('https://i.ytimg.com/vi/${r.id}/mqdefault.jpg')">${r.duration ? `<i>${fmt(r.duration)}</i>` : ''}</span>
+      <span class="ytr-tx"><b dir="auto">${esc(r.title)}</b><small dir="auto">${esc(r.channel || '')}</small></span></button>
+    <div class="ytr-acts" hidden>
+      <button data-m="stream" class="primary"><svg><use href="#i-play"/></svg><span>${esc(t('playNow'))}</span></button>
+      <button data-m="add"><svg><use href="#i-list"/></svg><span>${esc(t('addToList'))}</span></button>
+      <button data-m="video"><svg><use href="#i-download"/></svg><span>${esc(t('dlVideo'))}</span></button>
+      <button data-m="mp3"><svg><use href="#i-music"/></svg><span>MP3</span></button>
+    </div></div>`).join('');
+  for (const row of box.querySelectorAll('.ytr')) {
+    const r = list[Number(row.dataset.i)], url = `https://www.youtube.com/watch?v=${r.id}`;
+    row.querySelector('.ytr-main').onclick = () => {
+      for (const a of box.querySelectorAll('.ytr-acts')) a.hidden = a.parentElement !== row || !a.hidden;
+    };
+    for (const b of row.querySelectorAll('[data-m]')) b.onclick = () => {
+      send({ action: 'link', url, mode: b.dataset.m });
+      const label = b.querySelector('span'), old = label.textContent;
+      b.classList.add('sent'); label.textContent = t('sent');
+      setTimeout(() => { b.classList.remove('sent'); label.textContent = old; }, 1400);
+    };
+  }
+};
+// ---------- what plays next ----------
+function renderNextUp() {
+  const el = $('next');
+  if (!st.next) { el.innerHTML = ''; return; }
+  const it = (st.items || []).find(x => x.id === st.nextId);
+  const data = it?.thumb ? thumbs.get(it.id + ':' + it.thumb) : null;
+  const key = JSON.stringify([st.next, st.nextId, st.queued, !!data, lang]);
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.innerHTML = `${data ? `<i class="nthumb" style="background-image:url('${data}')"></i>` : ''}<span class="${st.queued && st.queued === st.nextId ? 'queued' : ''}">${esc(st.queued && st.queued === st.nextId ? t('nextQueued') : t('next'))}</span><bdi>${esc(st.next)}</bdi>`;
+}
+// A list item: a tap plays it; holding it opens "Play now / Play after this".
+function holdOrTap(el, tap, hold) {
+  let timer = null, held = false, x0 = 0, y0 = 0;
+  el.addEventListener('pointerdown', e => { held = false; x0 = e.clientX; y0 = e.clientY; timer = setTimeout(() => { held = true; timer = null; if (navigator.vibrate) navigator.vibrate(20); hold(); }, 500); });
+  el.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) { clearTimeout(timer); timer = null; } });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => { clearTimeout(timer); timer = null; });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('click', () => { if (!held) tap(); held = false; });
+}
+function itemMenu(id) {
+  const it = (st.items || []).find(x => x.id === id);
+  if (!it) return;
+  $('itemSheetTitle').textContent = it.title;
+  $('itemNext').hidden = !(st.caps || []).includes('playNext') || id === st.playingId || !st.loaded;
+  $('itemNext').textContent = st.queued === id ? t('cancel') + ' · ' + t('playAfter') : t('playAfter');
+  $('itemNext').onclick = () => { $('itemSheet').hidden = true; send({ action: 'playNext', id: st.queued === id ? null : id }); };
+  $('itemPlay').onclick = () => { $('itemSheet').hidden = true; send({ action: 'play', id }); };
+  $('itemSheet').hidden = false;
+}
+$('itemCancel').onclick = () => { $('itemSheet').hidden = true; };
+$('itemSheet').addEventListener('click', e => { if (e.target === $('itemSheet')) $('itemSheet').hidden = true; });
 $('linkInput').addEventListener('input', renderLinkActions);
 $('pasteBtn').onclick = async () => {
   try { $('linkInput').value = (await navigator.clipboard.readText()).trim(); } catch { $('linkInput').focus(); }
@@ -1112,6 +1398,7 @@ $('cdStop').onclick = () => { send({ action: 'countdown', minutes: 0 }); $('cdPa
 
 for (const b of document.querySelectorAll('#speedSeg button')) b.onclick = () => send({ action: 'speed', r: Number(b.dataset.r) });
 $('autoNextBtn').onclick = () => send({ action: 'autoNext', on: !st.autoNext });
+$('evenBtn').onclick = () => send({ action: 'even', on: !st.even });
 $('loopBtn').onclick = () => send({ action: 'loop', on: !st.loop });
 $('subsBtn').onclick = () => send({ action: 'subs', on: !st.subsOn });
 
@@ -1188,6 +1475,12 @@ function renderMore() {
   // playback options
   for (const b of document.querySelectorAll('#speedSeg button')) b.classList.toggle('on', Number(b.dataset.r) === (st.speed || 1));
   $('autoNextBtn').classList.toggle('on', !!st.autoNext);
+  // Newer computers only (an older Ma3madan Play doesn't know these).
+  const has = k => (st.caps || []).includes(k);
+  $('evenBtn').hidden = !has('even');
+  $('evenBtn').classList.toggle('on', !!st.even);
+  $('fadeOutBtn').hidden = !has('fadeOut');
+  $('fadeOutBtn').disabled = !st.loaded;
   $('loopBtn').classList.toggle('on', !!st.loop);
   $('subsBtn').hidden = !st.subs;
   $('subsBtn').classList.toggle('on', !!st.subsOn);
