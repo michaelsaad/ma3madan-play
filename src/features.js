@@ -469,6 +469,12 @@ function renderRemoteBtn() {
 LinkPage.onStatus = s => { link = s; renderRemoteBtn(); renderRemoteModal(); };
 LinkPage.onMessage = async m => {
   if (m.type === 'cmd' && m.cmd && typeof m.cmd.action === 'string') remoteCommand(m.cmd);
+  // Sound on the phone (test): its WebRTC offer goes to the engine (output.html), which answers.
+  else if (m.type === 'sound' && typeof m.id === 'string') {
+    if (m.op === 'offer' && typeof m.sdp === 'string' && m.sdp.length < 20000) cmd('phoneSound', { op: 'offer', id: m.id, peer: m.peer, sdp: m.sdp });
+    else if (m.op === 'lead' && typeof m.sec === 'number') cmd('phoneSound', { op: 'lead', id: m.id, sec: m.sec });
+    else if (m.op === 'off') cmd('phoneSound', { op: 'off', id: m.id });
+  }
   // YouTube search from the phone: just that phone gets the results.
   else if (m.type === 'ytsearch' && typeof m.q === 'string') {
     const r = await api.ytSearch(m.q);

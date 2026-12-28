@@ -8,6 +8,18 @@ const { app, BrowserWindow, BaseWindow, WebContentsView, ipcMain, screen, dialog
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+// The "sound on the phone" test build runs next to the real app: its own settings, phone link and
+// phone app address, and it never touches the real ones (package.json soundTest, set when building).
+// Before the other files load: they read these addresses as they load.
+const SOUND_TEST = !!require('../package.json').soundTest;
+if (SOUND_TEST) {
+  const dir = path.join(app.getPath('appData'), 'Ma3madan Play Test');
+  app.setPath('userData', dir);
+  app.setPath('videos', path.join(app.getPath('videos'), 'Ma3madan Play Test'));
+  process.env.MA3MADAN_BASE ||= 'https://phone-sound.ma3madan-remote.pages.dev';
+  process.env.MA3MADAN_PIPE ||= 'phone-sound';
+  process.env.MA3MADAN_LINK_DIR ||= dir;
+}
 const youtube = require('./youtube');
 const streamProxy = require('./stream-proxy');
 const updater = require('./updater');
@@ -43,7 +55,7 @@ if (process.env.VP_MIGRATION_TEST || process.env.VP_PROFILE) {
 // and the playlist's paths are updated to match. This must run before anything (such as the
 // single-instance lock) creates the new folder.
 function migrateFromOldName() {
-  if (process.env.VP_SELFTEST) return;
+  if (process.env.VP_SELFTEST || SOUND_TEST) return;
   const oldData = path.join(app.getPath('appData'), OLD_APP_NAME);
   const newData = app.getPath('userData');
   if (!fs.existsSync(path.join(oldData, 'settings.json')) && !fs.existsSync(path.join(oldData, 'playlist.json'))) return;
@@ -511,7 +523,7 @@ function togglePlayerFullscreen(on) {
 }
 
 // The installer registers ma3madan:// too; this keeps it pointing at the current copy (portable).
-if (app.isPackaged && !process.env.VP_SELFTEST) app.setAsDefaultProtocolClient('ma3madan');
+if (app.isPackaged && !process.env.VP_SELFTEST && !SOUND_TEST) app.setAsDefaultProtocolClient('ma3madan');
 
 app.whenReady().then(async () => {
   unlockSecrets();
@@ -694,7 +706,7 @@ ipcMain.on('player-rect', (_e, rect) => {
 });
 ipcMain.on('player-fullscreen', (_e, on) => togglePlayerFullscreen(on));
 
-ipcMain.handle('get-settings', () => ({ ...settings, _selftest: !!process.env.VP_SELFTEST }));
+ipcMain.handle('get-settings', () => ({ ...settings, _selftest: !!process.env.VP_SELFTEST, _soundTest: SOUND_TEST }));
 ipcMain.on('set-setting', (_e, key, value) => { settings[key] = value; saveSettings(); if (key === 'audioStandby' || key === 'standby') audioOnlyScreens(lastState); });
 
 ipcMain.handle('playlist-load', () =>

@@ -175,7 +175,7 @@
   const allEls = () => [v, vNext, a, a2];
   function applyMix(smooth) {
     const set = (g, x) => (smooth ? g.gain.setTargetAtTime(x, ctx.currentTime, 0.05) : (g.gain.value = x));
-    for (const el of [v, vNext]) set(gains.get(el), stemsMode ? 0 : 1); // the original sound is replaced by the two tracks
+    for (const el of [v, vNext]) set(gains.get(el), stemsMode || dup ? 0 : 1); // the original sound is replaced by the two tracks
     set(gains.get(a), stemsMode ? mix.music : 1);
     set(gains.get(a2), stemsMode ? mix.vocals : 0);
   }
@@ -231,6 +231,119 @@
     }
   }, 200);
 
+  // ---------- sound on a phone (test) ----------
+  // The sound goes to one phone over WebRTC and comes out there instead of here. It arrives late
+  // (the phone keeps a buffer so a Wi-Fi hiccup isn't heard, and Bluetooth adds more), so here the
+  // sound runs ahead of the picture by exactly that much (`lead`). A video whose sound is inside
+  // the same file is opened a second time, for its sound only (`dup`), so it can run ahead.
+  let phone = null;        // { pc, id, up }
+  let phoneLead = 0;       // seconds, measured by the phone
+  let dup = false;
+  let leadTimer = null;    // the sound has started, the picture is waiting its turn
+  let sinkId = '';
+  const phoneOn = () => !!phone?.up;
+  const lead = () => (phoneOn() && !audioOnly && followers.length ? phoneLead * rate : 0);
+  let phoneDest = null;
+  function routeSound() {
+    if (phoneOn()) {
+      phoneDest ||= new MediaStreamAudioDestinationNode(ctx, { channelCount: 2 });
+      gain.disconnect(); gain.connect(phoneDest);
+      // No sound device at all: a bad Bluetooth card can't make the sound stutter any more.
+      ctx.setSinkId({ type: 'none' }).catch(e => console.error(e));
+    } else {
+      gain.disconnect(); gain.connect(ctx.destination);
+      ctx.setSinkId(sinkId).catch(e => console.error(e));
+    }
+  }
+  function openDup() {
+    if (!phoneOn() || dup || !current || audioOnly || followers.length || !v.src) return;
+    dup = true;
+    a.src = v.src; a.load();
+    a.playbackRate = rate;
+    a.currentTime = v.currentTime;
+    followers = [a];
+    applyMix(false);
+    restartTogether();
+  }
+  function closeDup() {
+    if (!dup) return;
+    dup = false; followers = [];
+    a.pause(); a.removeAttribute('src'); a.load();
+    applyMix(false);
+  }
+  // Stop everything where the picture is; tick() starts it again, sound first.
+  function restartTogether() {
+    clearInterval(leadTimer); leadTimer = null;
+    for (const el of tracks()) if (!el.paused) el.pause();
+    for (const el of followers) el.currentTime = v.currentTime;
+  }
+  function startLed() {
+    if (leadTimer) return;
+    const at = v.currentTime;
+    for (const el of followers) { if (Math.abs(el.currentTime - at) > 0.03) el.currentTime = at; el.play().catch(() => {}); }
+    fadeAudio(1, fadeInNext || 0.15);
+    fadeInNext = 0;
+    leadTimer = setInterval(() => {
+      const stop = !wantPlay || stalled || endedFlag || !v.paused;
+      if (!stop && followers[0] && !followers[0].ended && followers[0].currentTime < at + lead()) return;
+      clearInterval(leadTimer); leadTimer = null;
+      if (!stop) v.play().catch(() => {});
+    }, 10);
+  }
+  function phoneUp(on) {
+    if (!phone || phone.up === on) return;
+    phone.up = on;
+    phoneLead = 0.55; // about right, until the phone has measured it
+    routeSound();
+    if (on) openDup(); else closeDup();
+    if (current && followers.length && !audioOnly) restartTogether();
+    push();
+  }
+  function closePhone() {
+    if (!phone) return;
+    const p = phone;
+    phoneUp(false);
+    clearTimeout(p.timer); p.pc.onconnectionstatechange = null; p.pc.close();
+    phone = null;
+    push();
+  }
+  // Opus in stereo at a high rate, asking again for lost packets (there's time: see the buffer).
+  const goodOpus = sdp => {
+    const pt = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp)?.[1];
+    if (!pt) return sdp;
+    sdp = sdp.replace(new RegExp('a=fmtp:' + pt + ' .*'), 'a=fmtp:' + pt + ' minptime=10;useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=192000');
+    return new RegExp('a=rtcp-fb:' + pt + ' nack').test(sdp) ? sdp : sdp.replace(new RegExp('(a=rtpmap:' + pt + ' .*\r?\n)'), '$1a=rtcp-fb:' + pt + ' nack\r\n');
+  };
+  async function answerPhone({ sdp, id, peer }) {
+    closePhone();
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] });
+    const me = phone = { pc, id, up: false, timer: null };
+    phoneDest ||= new MediaStreamAudioDestinationNode(ctx, { channelCount: 2 });
+    resumeAudio();
+    pc.onconnectionstatechange = () => {
+      if (phone !== me) return;
+      clearTimeout(me.timer);
+      if (pc.connectionState === 'connected') phoneUp(true);
+      else if (pc.connectionState === 'failed') closePhone();
+      // A short drop heals by itself; longer, and the sound comes back here.
+      else if (pc.connectionState === 'disconnected') me.timer = setTimeout(() => { if (phone === me) closePhone(); }, 2000);
+    };
+    // Never got through: let go.
+    me.timer = setTimeout(() => { if (phone === me && !me.up) closePhone(); }, 15000);
+    try {
+      await pc.setRemoteDescription({ type: 'offer', sdp: goodOpus(sdp) });
+      pc.addTrack(phoneDest.stream.getAudioTracks()[0], phoneDest.stream);
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription({ type: 'answer', sdp: goodOpus(ans.sdp) });
+      await new Promise(ok => {
+        if (pc.iceGatheringState === 'complete') return ok();
+        pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') ok(); });
+        setTimeout(ok, 1500);
+      });
+      if (phone === me) push({ phoneAnswer: { id, peer, sdp: pc.localDescription.sdp } });
+    } catch (e) { console.error('phone sound', e); if (phone === me) closePhone(); }
+  }
+
   // ---------- buffering ----------
   function bufferedAhead(el, at = el.currentTime) {
     const b = el.buffered;
@@ -274,16 +387,20 @@
     if (canStepDown() && stallLog.length >= STALLS_PER_MINUTE) { stepDown(); return; }
 
     resumeAudio();
+    if (v.paused && lead() > 0) { startLed(); return; }
     if (v.paused) {
       fadeAudio(1, fadeInNext || 0.15);
       fadeInNext = 0;
       v.play().catch(() => {});
     }
+    const ahead = lead(), cut = ahead && trim.end > 0 ? trim.end : 0;
     for (const el of followers) {
+      // Running ahead of the picture, the sound reaches the end (or the trimmed end) first.
+      if (ahead && (el.ended || (cut && el.currentTime >= cut))) { if (!el.paused) el.pause(); continue; }
       if (el.paused && !el.ended) el.play().catch(() => {});
       // Nudge the audio speed to close small drift instead of seeking (seeking is what repeats words).
-      const drift = el.currentTime - v.currentTime;
-      if (Math.abs(drift) > 1) el.currentTime = v.currentTime;
+      const drift = el.currentTime - v.currentTime - ahead;
+      if (Math.abs(drift) > 1) el.currentTime = v.currentTime + ahead;
       else if (Math.abs(drift) > 0.06) el.playbackRate = rate * (drift > 0 ? 0.97 : 1.03);
       else if (el.playbackRate !== rate) el.playbackRate = rate;
     }
@@ -335,6 +452,9 @@
   function setSources(videoUrl, audioUrl, at, vocalsUrl) {
     abandonUpgrade();
     for (const el of [v, a, a2]) if (!el.paused) el.pause();
+    clearInterval(leadTimer); leadTimer = null;
+    dup = !audioUrl && phoneOn() && !audioOnly; // its sound opened on its own, to run ahead (see startLed)
+    if (dup) audioUrl = videoUrl;
     followers = audioUrl ? (vocalsUrl ? [a, a2] : [a]) : [];
     v.src = videoUrl;
     for (const [el, src] of [[a, audioUrl], [a2, vocalsUrl]]) { if (src) el.src = src; else el.removeAttribute('src'); el.load(); }
@@ -748,6 +868,7 @@
       rate,
       loop: loopOn,
       black: blackOn,
+      phoneSound: phoneOn() ? phone.id : null, phoneLead,
       held: holdOn && held,
       frozen,
       aspect,
@@ -774,6 +895,7 @@
     // Seeking back out of the closing fade brings the picture and sound back.
     if (endFading && !endedFlag) { setBlack(covered()); fadeAudio(1, 0.2); }
     endedFlag = false; endFading = false;
+    if (lead() > 0) restartTogether(); // the sound starts first again
     for (const el of tracks()) el.currentTime = t;
     if (bufferedAhead(v) < START_AHEAD) { beginLoading(); holdAll(); }
   }
@@ -915,7 +1037,17 @@
     // The engine behaves the same in both modes (main.js moves it between windows); only the live
     // frames for a frozen preview are needed in Presenter mode.
     playerMode({ on }) { isPlayer = !!on; if (frozen) (isPlayer ? stopLiveFrames : startLiveFrames)(); },
-    async sink({ id }) { try { await ctx.setSinkId(id || ''); } catch (e) { console.error(e); } },
+    // Sound on a phone: its offer, how late it plays, or off.
+    phoneSound({ op, ...x }) {
+      if (op === 'offer') answerPhone(x);
+      else if (op === 'lead' && phone?.id === x.id && x.sec >= 0 && x.sec <= 3) {
+        const by = Math.abs(x.sec - phoneLead);
+        if (by > 0.03) phoneLead = x.sec; // small changes are caught up by playing a little faster or slower
+        if (by > 0.15 && current && followers.length && !audioOnly) restartTogether();
+      }
+      else if (op === 'off' && (!x.id || phone?.id === x.id)) closePhone();
+    },
+    async sink({ id }) { sinkId = id || ''; if (phoneOn()) return; try { await ctx.setSinkId(id || ''); } catch (e) { console.error(e); } },
   };
 
   api.onCmd(cmd => handlers[cmd.type]?.(cmd));
@@ -925,7 +1057,7 @@
     el.addEventListener('ended', () => { if (el === v) reachedEnd(); });
     el.addEventListener('error', () => { if (el !== v && upgrade) abandonUpgrade(); });
   }
-  a.addEventListener('error', () => push());
+  a.addEventListener('error', () => { if (dup) closeDup(); push(); });
   a2.addEventListener('error', () => push());
   setInterval(() => { if (wantPlay || upgrade) push(); }, 250);
 
