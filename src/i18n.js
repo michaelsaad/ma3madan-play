@@ -1,6 +1,8 @@
 // UI strings. English is the default; Arabic switches the layout to RTL.
 const STRINGS = {
   en: {
+    sStandbyHold: "Standby stays until you turn it off",
+    sStandbyHoldHint: "Turn it on (B) and it stays while you change videos. Off: playing a video hides it",
     sAudioStandby: "Standby screen for sound only",
     sEven: "Even volume", sEvenHint: "Quiet videos a little louder, loud ones softer, so each one sounds about the same.",
     sSoftEnd: "Fade out from the phone", sSoftEndHint: "How long the phone's Fade out button takes to end a video.",
@@ -383,6 +385,8 @@ const STRINGS = {
     pickTitle: 'Choose videos',
   },
   ar: {
+    sStandbyHold: "شاشة الانتظار تبقى حتى تغلقها أنت",
+    sStandbyHoldHint: "شغّلها (B) وتبقى ظاهرة وأنت تنتقل بين الفيديوهات. عند الإيقاف: تشغيل أي فيديو يخفيها",
     sAudioStandby: "شاشة الانتظار مع الصوت فقط",
     sEven: "صوت متساوٍ", sEvenHint: "يرفع الفيديوهات الهادئة قليلًا ويخفض العالية، فيكون صوتها متقاربًا.",
     sSoftEnd: "الإنهاء التدريجي من الموبايل", sSoftEndHint: "المدة التي يستغرقها زر «إنهاء تدريجي» في الموبايل لإنهاء الفيديو.",

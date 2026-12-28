@@ -135,6 +135,9 @@
   let qualityChangedAt = 0;
   let blackOn = true;      // standby showing (nothing loaded yet → standby)
   let blackOnEnd = true;
+  let held = false;        // the operator turned standby on: it stays over other videos until they turn it off
+  let holdOn = true;       // setting: off = playing anything uncovers the screen
+  const covered = () => audioOnly || (holdOn && held); // standby stays while something plays
   let audioOnly = false;   // MP3, voice notes…: sound only, the projector shows standby
   let level = 1;           // 0–2; above 1 is boosted through Web Audio, like VLC's 200%
   let itemLevel = 1;       // this video's own volume (some videos are much quieter than others)
@@ -745,6 +748,7 @@
       rate,
       loop: loopOn,
       black: blackOn,
+      held: holdOn && held,
       frozen,
       aspect,
       audioOnly,
@@ -768,7 +772,7 @@
 
   function seekAll(t) {
     // Seeking back out of the closing fade brings the picture and sound back.
-    if (endFading && !endedFlag) { setBlack(audioOnly); fadeAudio(1, 0.2); }
+    if (endFading && !endedFlag) { setBlack(covered()); fadeAudio(1, 0.2); }
     endedFlag = false; endFading = false;
     for (const el of tracks()) el.currentTime = t;
     if (bufferedAhead(v) < START_AHEAD) { beginLoading(); holdAll(); }
@@ -828,7 +832,7 @@
       fadeGain.gain.value = 0;
       fadeInNext = fadeSec > 0 ? Math.min(fadeSec, 1.5) : 0.15;
       setFreeze(false);
-      setBlack(audioOnly);
+      setBlack(covered());
       resumeAudio();
       push();
     },
@@ -837,7 +841,7 @@
       cancelPauseFade();
       if (endedFlag || v.ended) { seekAll(trim.start || 0); fadeInNext = fadeSec > 0 ? Math.min(fadeSec, 1.5) : 0.15; }
       if (blackOn && !audioOnly && fadeSec > 0) fadeInNext = Math.min(fadeSec, 1.5);
-      wantPlay = true; setBlack(audioOnly); tick(); push();
+      wantPlay = true; setBlack(covered()); tick(); push();
     },
     pause() {
       if (!wantPlay) return;
@@ -886,7 +890,10 @@
     itemVolume({ v: vol }) { setItemLevel(vol); push(); },
     mute({ m }) { const on = m ?? !v.muted; for (const el of allEls()) el.muted = on; push(); },
     mix({ music, vocals }) { mix = { music: music ?? mix.music, vocals: vocals ?? mix.vocals }; applyMix(true); push(); },
-    black({ on }) { setBlack(audioOnly || (on ?? !blackOn)); },
+    // Over sound only, standby shows anyway; the button then decides what the next video does.
+    black({ on }) { held = on ?? !(audioOnly ? held : blackOn); setBlack(audioOnly || held); },
+    standbyHold({ on }) { holdOn = !!on; if (!holdOn) held = false; push(); },
+    unhold() { held = false; },
     rate({ r }) { rate = r; for (const el of allEls()) el.playbackRate = r; push(); },
     loop({ on }) { loopOn = on; push(); },
     trim({ start, end }) { trim = { start: start || 0, end: end || 0 }; endFading = false; endArmed = false; push(); },

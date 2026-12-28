@@ -704,6 +704,7 @@ function setAspect(a) {
   aspect = a;
   cmd('aspect', { mode: a });
   renderChips();
+  pushRemote();
 }
 function setRate(r) {
   rate = r;
@@ -814,6 +815,9 @@ $('resumeChip').onclick = () => {
 };
 
 // What the audience sees right now, in a word, next to the title.
+// Is the standby button on? (Sound only always shows standby: there it means "stay for the next video".)
+const standbyOn = () => (out.audioOnly ? !!out.held : !!out.black);
+const toggleStandby = () => cmd('black', { on: !standbyOn() });
 const standbyIsOff = () => settings.standby?.kind === 'off' && modeState.mode === 'presenter';
 function renderStatus() {
   const pill = $('statusPill');
@@ -861,7 +865,7 @@ function renderState() {
   renderTrimMarks();
   $('tDur').textContent = fmt(out.duration);
   renderVolume(out.volume, out.muted);
-  $('blackBtn').classList.toggle('on', !!out.black && !out.audioOnly);
+  $('blackBtn').classList.toggle('on', standbyOn());
   $('freezeBtn').classList.toggle('on', !!out.frozen);
   $('countdownBtn').classList.toggle('on', !!out.countdown);
   $('frozenBadge').hidden = !out.frozen;
@@ -1005,6 +1009,7 @@ function playAfterCountdown() {
   const view = viewItems();
   const it = view.find(x => x.id === selectedId && !x.missing) || view.find(x => !x.missing);
   if (!it) return;
+  cmd('unhold'); // set to start by itself, so it shows even if standby was turned on
   if (out.loaded && it.id === playingId) cmd('toggle'); else playItem(it);
 }
 
@@ -1089,6 +1094,7 @@ api.onOpenFiles(openFiles);
 
 function applyOutputSettings() {
   cmd('blackOnEnd', { on: $('blackOnEnd').checked });
+  cmd('standbyHold', { on: settings.standbyHold !== false });
   cmd('volume', { v: settings.volume ?? 1 });
   cmd('mute', { m: !!settings.muted });
   cmd('aspect', { mode: aspect });
@@ -1114,7 +1120,7 @@ $('nextBtn').onclick = nextItem;
 $('backBtn').onclick = () => cmd('seekBy', { d: -10 });
 $('fwdBtn').onclick = () => cmd('seekBy', { d: 10 });
 $('stopBtn').onclick = () => cmd('stop');
-$('blackBtn').onclick = () => cmd('black', { on: !out.black });
+$('blackBtn').onclick = toggleStandby;
 $('muteBtn').onclick = toggleMute;
 $('vol').addEventListener('input', e => setVolume(e.target.value / 100));
 $('vol').addEventListener('change', e => e.target.blur());
@@ -1289,7 +1295,7 @@ function handleKey(k) {
     case 'ArrowUp': setVolume(vol + 0.05); break;
     case 'ArrowDown': setVolume(vol - 0.05); break;
     case 'KeyM': toggleMute(); break;
-    case 'KeyB': case 'Period': cmd('black', { on: !out.black }); break;
+    case 'KeyB': case 'Period': toggleStandby(); break;
     case 'KeyN': if (k.shift) stepLyric(1); else nextItem(); break;
     case 'KeyP': if (k.shift) stepLyric(-1); else prevItem(); break;
     case 'PageDown': nextItem(); break;
@@ -1396,9 +1402,9 @@ function pushRemote() {
       lang: LANG, appName: t('appName'),
       title: out.loaded && it ? it.title : '', next: nextUp()?.title || '', nextId: nextUp()?.id || null, queued: queuedNext,
       even: settings.evenVolume !== false, softSec: softEndSec(),
-      caps: ['ytsearch', 'playNext', 'fadeOut', 'even'], // what this version can do (the phone adapts)
+      caps: ['ytsearch', 'playNext', 'fadeOut', 'even', 'aspect'], // what this version can do (the phone adapts)
       loaded: out.loaded, paused: out.paused, buffering: out.buffering, time: out.time, duration: out.duration, rate: out.rate,
-      black: !!out.black && !out.audioOnly, frozen: !!out.frozen, volume: out.volume, muted: out.muted,
+      black: standbyOn(), frozen: !!out.frozen, volume: out.volume, muted: out.muted,
       playingId, listName: activeList()?.name || '',
       items: viewItems().map(x => ({ id: x.id, title: x.title, duration: x.duration || 0, missing: !!x.missing, loading: !!x.loading, online: x.source === 'stream', thumb: x.thumbUrl ? (x.thumbUrl.split('?v=')[1] || '1') : '' })),
       lyrics: slides.length ? { slides, current: out.lyrics ? currentLyric : -1 } : null,
@@ -1409,7 +1415,7 @@ function pushRemote() {
       countdown: out.countdown ? out.countdown.until : 0,
       countdownOpts: (() => { const o = countdownOpts(); return { text: settings.countdownText ?? t('cdDefaultMsg'), style: o.style, sound: o.soundBefore !== 'none' || o.soundEnd !== 'none' }; })(),
       karaoke: (() => { const k = karaokeState(); return { kind: k.kind, on: !!k.it?.stemsOn, progress: k.job ? Math.round((k.job.progress || 0) * 100) : null }; })(),
-      speed: rate, subs: !!out.subs, subsOn: !!out.subsOn, autoNext: $('autoNext').checked, loop: $('loopChk').checked,
+      aspect, speed: rate, subs: !!out.subs, subsOn: !!out.subsOn, autoNext: $('autoNext').checked, loop: $('loopChk').checked,
       // Where the video shows, full screen, and the vocal remover's mix.
       mode: modeState.mode, fullscreen: !!modeState.fullscreen,
       screens: modeState.screens.map(x => ({ id: x.id, n: x.n, here: x.here, on: x.here ? !!modeState.showOn.here && modeState.showOn.screens.length > 0 : modeState.showOn.screens.includes(x.id) })),

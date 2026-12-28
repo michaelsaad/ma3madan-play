@@ -641,7 +641,7 @@ function wakeFromTray(state) {
 function screensShouldHide(state) {
   if (inTray) return true;
   const quiet = mode === 'presenter' && !state.lyrics && !state.countdown;
-  const forAudio = settings.audioStandby === false && state.loaded && state.audioOnly;
+  const forAudio = settings.audioStandby === false && state.loaded && state.audioOnly && !state.held;
   const standbyOff = settings.standby?.kind === 'off' && (!state.loaded || state.black);
   return quiet && (forAudio || standbyOff);
 }

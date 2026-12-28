@@ -394,6 +394,7 @@ function showSettings() {
         </div>
         ${sw('evenVolume', s.evenVolume !== false, t('sEven'), t('sEvenHint'))}
         <div class="set-row"><span>${escapeHtml(t('sSoftEnd'))}<small>${escapeHtml(t('sSoftEndHint'))}</small></span>${seg('softEnd', [[3, '3 s'], [5, '5 s'], [8, '8 s']], softEndSec())}</div>
+        ${sw('standbyHold', s.standbyHold !== false, t('sStandbyHold'), t('sStandbyHoldHint'))}
         ${sw('audioStandby', s.audioStandby !== false, t('sAudioStandby'), t('sAudioStandbyHint'))}
         ${sw('resume', s.resume !== false, t('sResume'), t('sResumeHint'))}
       </section>
@@ -425,7 +426,7 @@ function showSettings() {
       if (v === 'image' && !settings.standby.image) $('sbImagePick').click();
     }
   };
-  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); pushRemote(); };
+  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); if (c.dataset.k === 'standbyHold') cmd('standbyHold', { on: c.checked }); pushRemote(); };
   $('sbImagePick').onclick = async () => {
     const p = await api.pickImage(t('sbImage'));
     if (!p) return;
@@ -650,7 +651,7 @@ async function remoteCommand(c) {
     case 'back': cmd('seekBy', { d: -10 }); break;
     case 'fwd': cmd('seekBy', { d: 10 }); break;
     case 'stop': cmd('stop'); break;
-    case 'black': cmd('black', { on: !out.black }); break;
+    case 'black': toggleStandby(); break;
     case 'freeze': cmd('freeze', { on: !out.frozen }); break;
     case 'mute': toggleMute(); break;
     case 'volume': if (typeof c.v === 'number') setVolume(c.v); break;
@@ -691,6 +692,7 @@ async function remoteCommand(c) {
     }
     case 'karaoke': $('karaokeBtn').click(); break;
     case 'speed': if (RATES.includes(c.r)) setRate(c.r); break;
+    case 'aspect': if (ASPECTS.includes(c.mode)) setAspect(c.mode); break;
     case 'subs': setSubsOn(!!c.on); break;
     case 'autoNext': $('autoNext').checked = !!c.on; api.setSetting('autoNext', !!c.on); break;
     case 'loop': $('loopChk').checked = !!c.on; cmd('loop', { on: !!c.on }); break;

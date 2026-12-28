@@ -33,6 +33,7 @@ const S = {
     countdown: 'Countdown', cdStop: 'Stop the countdown', cdMsgPh: 'Message above the time', cdStart: 'Start', cdSound: 'Sound',
     cdLook_ring: 'Ring', cdLook_sand: 'Hourglass', cdLook_flip: 'Flip', cdLook_big: 'Bar', cdLook_corner: 'Corner',
     karaoke: 'Karaoke', removeVocals: 'No vocals', separating: 'Separating… {n}%',
+    aspect: 'Aspect ratio', aspect_default: 'Default', aspect_fill: 'Stretch to fill', aspect_crop: 'Zoom (crop)',
     speed: 'Speed', autoNext: 'Auto-play next', loop: 'Loop', subtitles: 'Subtitles', searchPh: 'Search videos',
     adding: 'Adding…', online: 'YouTube · online', dlFailed: 'Download failed', preparing: 'Preparing…',
     retry: 'Try again', forget: 'Forget this computer', rename: 'Rename', renameQ: 'A name for this computer (on this phone). Leave it empty to use the computer’s own name.', connectedTo: 'Connected to {n}', notConnected: 'Not connected',
@@ -93,6 +94,7 @@ const S = {
     countdown: 'عدّ تنازلي', cdStop: 'إيقاف العدّ', cdMsgPh: 'رسالة فوق الوقت', cdStart: 'ابدأ', cdSound: 'صوت',
     cdLook_ring: 'دائرة', cdLook_sand: 'ساعة رملية', cdLook_flip: 'أرقام', cdLook_big: 'شريط', cdLook_corner: 'الركن',
     karaoke: 'كاريوكي', removeVocals: 'إزالة الصوت', separating: 'جارٍ الفصل… {n}%',
+    aspect: 'نسبة العرض', aspect_default: 'الافتراضي', aspect_fill: 'تمديد لملء الشاشة', aspect_crop: 'تكبير (قص)',
     speed: 'السرعة', autoNext: 'تشغيل التالي تلقائيًا', loop: 'تكرار', subtitles: 'الترجمة', searchPh: 'ابحث في الفيديوهات',
     adding: 'جارٍ الإضافة…', online: 'يوتيوب · أونلاين', dlFailed: 'فشل التحميل', preparing: 'جارٍ التجهيز…',
     retry: 'حاول مرة أخرى', forget: 'نسيان هذا الكمبيوتر', rename: 'تغيير الاسم', renameQ: 'اسم لهذا الكمبيوتر (على هذا الموبايل). اتركه فارغًا لاستخدام اسم الكمبيوتر نفسه.', connectedTo: 'متصل بـ {n}', notConnected: 'غير متصل',
@@ -1397,6 +1399,21 @@ $('cdGo').onclick = () => startCd((Number($('cdMin').value) || 0) * 60 + Math.mi
 $('cdStop').onclick = () => { send({ action: 'countdown', minutes: 0 }); $('cdPanel').hidden = true; };
 
 for (const b of document.querySelectorAll('#speedSeg button')) b.onclick = () => send({ action: 'speed', r: Number(b.dataset.r) });
+// Aspect ratio: one button with the current shape; tapping it opens the choices under it.
+const ASPECTS = ['default', 'fill', 'crop', '16:9', '4:3', '16:10', '1:1', '5:4', '2.21:1', '2.35:1', '2.39:1'];
+const aspectName = a => (a.includes(':') ? a : t('aspect_' + a));
+$('aspectBtn').onclick = () => { $('aspectList').hidden = !$('aspectList').hidden; $('aspectBtn').setAttribute('aria-expanded', String(!$('aspectList').hidden)); };
+$('aspectList').onclick = e => { const b = e.target.closest('button'); if (b) send({ action: 'aspect', mode: b.dataset.v }); };
+function renderAspect(supported) {
+  const cur = st.aspect || 'default';
+  $('aspectRow').hidden = !supported;
+  if (!supported) $('aspectList').hidden = true;
+  $('aspectName').textContent = aspectName(cur);
+  $('aspectBtn').classList.toggle('on', cur !== 'default');
+  const box = $('aspectList');
+  if (box.dataset.lang !== lang) { box.dataset.lang = lang; box.innerHTML = ASPECTS.map(a => `<button class="tog" data-v="${a}">${esc(aspectName(a))}</button>`).join(''); }
+  for (const b of box.children) b.classList.toggle('on', b.dataset.v === cur);
+}
 $('autoNextBtn').onclick = () => send({ action: 'autoNext', on: !st.autoNext });
 $('evenBtn').onclick = () => send({ action: 'even', on: !st.even });
 $('loopBtn').onclick = () => send({ action: 'loop', on: !st.loop });
@@ -1477,6 +1494,7 @@ function renderMore() {
   $('autoNextBtn').classList.toggle('on', !!st.autoNext);
   // Newer computers only (an older Ma3madan Play doesn't know these).
   const has = k => (st.caps || []).includes(k);
+  renderAspect(has('aspect'));
   $('evenBtn').hidden = !has('even');
   $('evenBtn').classList.toggle('on', !!st.even);
   $('fadeOutBtn').hidden = !has('fadeOut');
