@@ -498,6 +498,10 @@
   .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); direction: ltr; }
   .seg button { min-height: 38px; min-width: 0; padding: 0 10px; border: 0; background: none; font-size: 13.5px; color: var(--muted); border-radius: 9px; }
   .seg button.on { background: var(--accent); color: #fff; }
+  .grid.tiles button { min-height: 68px; min-width: 0; padding: 8px 4px; font-size: 12px; }
+  .grid.tiles button.on { background: #16274a; border-color: var(--accent); color: var(--text); }
+  .grid.tiles button.on svg { color: var(--accent); }
+  .tog svg { width: 18px; height: 18px; margin-inline-end: 6px; }
   .toggles { display: flex; gap: 8px; flex-wrap: wrap; }
   .tog { min-height: 40px; min-width: 0; padding: 0 14px; font-size: 13.5px; border-radius: 999px; color: var(--muted); }
   .tog.on { background: #16274a; border-color: var(--accent); color: var(--text); }
@@ -535,6 +539,13 @@
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-autonext" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 13.5v7l6-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-aspect" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 12V9h3M17 12v3h-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10.5 10.2a2.3 2.3 0 1 0 0 3.6M17 10.2a2.3 2.3 0 1 0 0 3.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-even" viewBox="0 0 24 24"><path d="M4 9v6M8 7v10M12 7v10M16 7v10M20 9v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-soundscreen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9 20.5h6M10.5 13V8l4-.8v5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.3" cy="13" r="1.4" fill="currentColor"/><circle cx="13.3" cy="12.2" r="1.4" fill="currentColor"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></symbol>
 
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
@@ -673,8 +684,7 @@
     <section id="screenCard" class="card screen-card">
       <b class="card-title"><svg><use href="#i-screens"/></svg><span data-s="screensTitle"></span></b>
       <div id="screenChips" class="toggles"></div>
-      <button id="fullBtn" class="tog" hidden><span data-s="fullscreen"></span></button>
-      <button id="audioStandbyBtn" class="tog" data-s="audioStandby"></button>
+      <button id="fullBtn" class="tog" hidden><svg><use href="#i-full"/></svg><span data-s="fullscreen"></span></button>
     </section>
 
     
@@ -688,16 +698,15 @@
       <div class="opt-row"><span data-s="speed"></span>
         <div id="speedSeg" class="seg"><button data-r="0.75">0.75×</button><button data-r="1">1×</button><button data-r="1.25">1.25×</button><button data-r="1.5">1.5×</button></div>
       </div>
-      <div id="aspectRow" class="opt-row" hidden><span data-s="aspect"></span>
-        <button id="aspectBtn" class="tog" aria-expanded="false"><bdi id="aspectName"></bdi> <span aria-hidden="true">▾</span></button>
+      <div class="grid tiles">
+        <button id="aspectBtn" aria-expanded="false" hidden><svg><use href="#i-aspect"/></svg><span id="aspectName"></span></button>
+        <button id="autoNextBtn"><svg><use href="#i-autonext"/></svg><span data-s="autoNext"></span></button>
+        <button id="loopBtn"><svg><use href="#i-loop"/></svg><span data-s="loop"></span></button>
+        <button id="subsBtn" hidden><svg><use href="#i-cc"/></svg><span data-s="subtitles"></span></button>
+        <button id="evenBtn" hidden><svg><use href="#i-even"/></svg><span data-s="evenVolume"></span></button>
+        <button id="audioStandbyBtn"><svg><use href="#i-soundscreen"/></svg><span data-s="audioStandby"></span></button>
       </div>
       <div id="aspectList" class="toggles" hidden></div>
-      <div class="toggles">
-        <button id="autoNextBtn" class="tog" data-s="autoNext"></button>
-        <button id="loopBtn" class="tog" data-s="loop"></button>
-        <button id="subsBtn" class="tog" data-s="subtitles" hidden></button>
-        <button id="evenBtn" class="tog" data-s="evenVolume" hidden></button>
-      </div>
     </section>
     
     <section id="marksBox" hidden>

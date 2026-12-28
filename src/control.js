@@ -108,7 +108,7 @@ function renderMode() {
   $('showOnLabel').textContent = showOnLabel();
   if (document.querySelector('#menu.showon')) renderShowOnMenu();
   sendPlayerRect();
-  renderStatus();
+  renderStatus(); renderAudioBadge();
   if (m.mode === 'presenter') startPreview();
 }
 api.onMode(m => { modeState = m; renderMode(); pushRemote(); });
@@ -854,6 +854,13 @@ function renderEmptyState() {
 $('esAdd').onclick = () => $('addFilesBtn').click();
 $('esPaste').onclick = () => { if (settings.sidebarHidden) toggleSide(); $('ytUrl').focus(); };
 
+// Sound only: in this window the standby screen itself shows; with it off (or plain black), a note.
+function renderAudioBadge() {
+  const s = settings.standby || {}, shows = settings.audioStandby !== false || !!out.held;
+  const picture = shows && ((s.kind === 'image' && s.image) || (s.kind === 'text' && s.text));
+  $('audioBadge').hidden = !(out.loaded && out.audioOnly) || (modeState.mode === 'player' && !!picture);
+  $('audioBadge').querySelector('span').textContent = t(shows && s.kind !== 'off' ? 'audioOnly' : 'audioOnlyOff');
+}
 let lastAudioOnly = false, lastLoaded = false;
 function renderState() {
   setIcon($('playBtn'), out.paused ? 'i-play' : 'i-pause');
@@ -870,7 +877,7 @@ function renderState() {
   $('countdownBtn').classList.toggle('on', !!out.countdown);
   $('frozenBadge').hidden = !out.frozen;
 
-  $('audioBadge').hidden = !(out.loaded && out.audioOnly);
+  renderAudioBadge();
   if (!!out.audioOnly !== lastAudioOnly || out.loaded !== lastLoaded) {
     lastAudioOnly = !!out.audioOnly; lastLoaded = out.loaded;
     sendPlayerRect(); renderEmptyState();
@@ -1100,6 +1107,7 @@ function applyOutputSettings() {
   cmd('aspect', { mode: aspect });
   cmd('fade', { sec: settings.fadeSec ?? 1 });
   applyStandby(); // features.js
+  cmd('audioStandby', { on: settings.audioStandby !== false });
   if (settings.sinkId) cmd('sink', { id: settings.sinkId });
 }
 

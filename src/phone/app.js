@@ -26,7 +26,7 @@ const S = {
     deniedTitle: 'Not allowed', deniedText: '{n} didn’t allow this phone.', addComputer: 'Add',
     vocalRemover: 'Vocal remover', presetKaraoke: 'Karaoke', presetOriginal: 'Original', presetVocals: 'Vocals only', vocalsLabel: 'Vocals', musicLabel: 'Music',
     screensTitle: 'Screens', thisWindow: 'This window', allScreens: 'All screens', screenN: 'Screen {n}', fullscreen: 'Full screen',
-    audioStandby: 'Standby screen for sound only',
+    audioStandby: 'Standby on MP3',
     linkPh: 'YouTube link, or words to search', paste: 'Paste', playNow: 'Play now', dlVideo: 'Download', sent: 'Sent ✓',
     ytSearch: 'Search YouTube: “{q}”', ytSearching: 'Searching YouTube…', ytNone: 'Nothing found on YouTube', ytFailed: 'YouTube search didn’t work: {e}', ytOld: 'Update Ma3madan Play on the computer to search YouTube from here.',
     addToList: 'Add', fadeOut: 'Fade out', evenVolume: 'Even volume', playAfter: 'Play after this', queuedTag: 'next', nextQueued: 'Next (you picked): ',
@@ -34,7 +34,7 @@ const S = {
     cdLook_ring: 'Ring', cdLook_sand: 'Hourglass', cdLook_flip: 'Flip', cdLook_big: 'Bar', cdLook_corner: 'Corner',
     karaoke: 'Karaoke', removeVocals: 'No vocals', separating: 'Separating… {n}%',
     aspect: 'Aspect ratio', aspect_default: 'Default', aspect_fill: 'Stretch to fill', aspect_crop: 'Zoom (crop)',
-    speed: 'Speed', autoNext: 'Auto-play next', loop: 'Loop', subtitles: 'Subtitles', searchPh: 'Search videos',
+    speed: 'Speed', autoNext: 'Auto next', loop: 'Loop', subtitles: 'Subtitles', searchPh: 'Search videos',
     adding: 'Adding…', online: 'YouTube · online', dlFailed: 'Download failed', preparing: 'Preparing…',
     retry: 'Try again', forget: 'Forget this computer', rename: 'Rename', renameQ: 'A name for this computer (on this phone). Leave it empty to use the computer’s own name.', connectedTo: 'Connected to {n}', notConnected: 'Not connected',
     viaRelay: 'through a relay', appClosed: '{a} isn’t open', appClosedTitle: '{a} isn’t open on {n}',
@@ -87,7 +87,7 @@ const S = {
     deniedTitle: 'لم يُسمح', deniedText: '{n} لم يسمح لهذا الموبايل.', addComputer: 'إضافة',
     vocalRemover: 'إزالة الصوت', presetKaraoke: 'كاريوكي', presetOriginal: 'الأصلي', presetVocals: 'الغناء فقط', vocalsLabel: 'الغناء', musicLabel: 'الموسيقى',
     screensTitle: 'الشاشات', thisWindow: 'هذه النافذة', allScreens: 'كل الشاشات', screenN: 'شاشة {n}', fullscreen: 'ملء الشاشة',
-    audioStandby: 'شاشة الانتظار مع الصوت فقط',
+    audioStandby: 'انتظار مع MP3',
     linkPh: 'رابط يوتيوب، أو كلمات للبحث', paste: 'لصق', playNow: 'تشغيل الآن', dlVideo: 'تحميل', sent: 'تم ✓',
     ytSearch: 'ابحث في يوتيوب: «{q}»', ytSearching: 'جارٍ البحث في يوتيوب…', ytNone: 'لا توجد نتائج في يوتيوب', ytFailed: 'تعذر البحث في يوتيوب: {e}', ytOld: 'حدّث «معمدان بلاي» على الكمبيوتر للبحث في يوتيوب من هنا.',
     addToList: 'إضافة', fadeOut: 'إنهاء تدريجي', evenVolume: 'صوت متساوٍ', playAfter: 'تشغيل بعد الحالي', queuedTag: 'التالي', nextQueued: 'التالي (اخترته): ',
@@ -95,7 +95,7 @@ const S = {
     cdLook_ring: 'دائرة', cdLook_sand: 'ساعة رملية', cdLook_flip: 'أرقام', cdLook_big: 'شريط', cdLook_corner: 'الركن',
     karaoke: 'كاريوكي', removeVocals: 'إزالة الصوت', separating: 'جارٍ الفصل… {n}%',
     aspect: 'نسبة العرض', aspect_default: 'الافتراضي', aspect_fill: 'تمديد لملء الشاشة', aspect_crop: 'تكبير (قص)',
-    speed: 'السرعة', autoNext: 'تشغيل التالي تلقائيًا', loop: 'تكرار', subtitles: 'الترجمة', searchPh: 'ابحث في الفيديوهات',
+    speed: 'السرعة', autoNext: 'التالي تلقائيًا', loop: 'تكرار', subtitles: 'الترجمة', searchPh: 'ابحث في الفيديوهات',
     adding: 'جارٍ الإضافة…', online: 'يوتيوب · أونلاين', dlFailed: 'فشل التحميل', preparing: 'جارٍ التجهيز…',
     retry: 'حاول مرة أخرى', forget: 'نسيان هذا الكمبيوتر', rename: 'تغيير الاسم', renameQ: 'اسم لهذا الكمبيوتر (على هذا الموبايل). اتركه فارغًا لاستخدام اسم الكمبيوتر نفسه.', connectedTo: 'متصل بـ {n}', notConnected: 'غير متصل',
     viaRelay: 'عبر وسيط', appClosed: '{a} غير مفتوح', appClosedTitle: '{a} غير مفتوح على {n}',
@@ -1399,16 +1399,16 @@ $('cdGo').onclick = () => startCd((Number($('cdMin').value) || 0) * 60 + Math.mi
 $('cdStop').onclick = () => { send({ action: 'countdown', minutes: 0 }); $('cdPanel').hidden = true; };
 
 for (const b of document.querySelectorAll('#speedSeg button')) b.onclick = () => send({ action: 'speed', r: Number(b.dataset.r) });
-// Aspect ratio: one button with the current shape; tapping it opens the choices under it.
+// Aspect ratio: one button, named after the current shape unless it's the default; tapping it opens the choices under it.
 const ASPECTS = ['default', 'fill', 'crop', '16:9', '4:3', '16:10', '1:1', '5:4', '2.21:1', '2.35:1', '2.39:1'];
 const aspectName = a => (a.includes(':') ? a : t('aspect_' + a));
 $('aspectBtn').onclick = () => { $('aspectList').hidden = !$('aspectList').hidden; $('aspectBtn').setAttribute('aria-expanded', String(!$('aspectList').hidden)); };
 $('aspectList').onclick = e => { const b = e.target.closest('button'); if (b) send({ action: 'aspect', mode: b.dataset.v }); };
 function renderAspect(supported) {
   const cur = st.aspect || 'default';
-  $('aspectRow').hidden = !supported;
+  $('aspectBtn').hidden = !supported;
   if (!supported) $('aspectList').hidden = true;
-  $('aspectName').textContent = aspectName(cur);
+  $('aspectName').textContent = cur === 'default' ? t('aspect') : aspectName(cur);
   $('aspectBtn').classList.toggle('on', cur !== 'default');
   const box = $('aspectList');
   if (box.dataset.lang !== lang) { box.dataset.lang = lang; box.innerHTML = ASPECTS.map(a => `<button class="tog" data-v="${a}">${esc(aspectName(a))}</button>`).join(''); }

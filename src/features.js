@@ -296,6 +296,7 @@ async function applyStandby() {
   const s = settings.standby || { kind: 'black' };
   const image = s.kind === 'image' && s.image && await api.fileExists(s.image) ? await api.fileUrl(s.image) : null;
   cmd('standby', { kind: s.kind, image, text: s.text || '' });
+  renderAudioBadge();
 }
 
 // ---------- countdown ----------
@@ -426,7 +427,7 @@ function showSettings() {
       if (v === 'image' && !settings.standby.image) $('sbImagePick').click();
     }
   };
-  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); if (c.dataset.k === 'standbyHold') cmd('standbyHold', { on: c.checked }); pushRemote(); };
+  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); if (c.dataset.k === 'standbyHold') cmd('standbyHold', { on: c.checked }); if (c.dataset.k === 'audioStandby') setAudioStandby(c.checked); pushRemote(); };
   $('sbImagePick').onclick = async () => {
     const p = await api.pickImage(t('sbImage'));
     if (!p) return;
@@ -715,6 +716,8 @@ async function remoteCommand(c) {
 // "Standby screen for sound only" (main.js hides the projector for sound when it's off).
 function setAudioStandby(on) {
   settings.audioStandby = on; api.setSetting('audioStandby', on);
+  cmd('audioStandby', { on });
+  renderAudioBadge();
   pushRemote();
 }
 

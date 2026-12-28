@@ -20,6 +20,8 @@
     transition: opacity var(--fade, .35s) ease; display: grid; place-items: center;
   }
   #standby.off { opacity: 0; }
+  /* Sound only, with its standby turned off, in the app's own window: plain black. */
+  #standby.plain > * { visibility: hidden; }
   #standby img, #standby video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 0; }
   #standby .text {
     position: relative; max-width: 80vw; text-align: center; color: #fff; white-space: pre-line;
@@ -561,11 +563,15 @@
   // ---------- standby, countdown, lyrics, subtitles ----------
   function setBlack(on) {
     blackOn = on; standby.classList.toggle('off', !on);
+    plainStandby();
     // A standby video only runs while it can be seen.
     const sv = document.getElementById('standbyVid');
     if (sv.src) { if (on) sv.play().catch(() => {}); else setTimeout(() => { if (!blackOn) sv.pause(); }, 2500); }
     syncLyrics(); push();
   }
+  // (On a projector the whole window steps aside instead: main.js, audioOnlyScreens.)
+  let audioStandby = true;
+  function plainStandby() { standby.classList.toggle('plain', audioOnly && !audioStandby && !(holdOn && held)); }
   function setFade(sec) {
     fadeSec = Math.max(0, Math.min(5, Number(sec) || 0));
     document.body.style.setProperty('--fade', (fadeSec > 0 ? fadeSec : 0.2) + 's');
@@ -909,6 +915,7 @@
     blackOnEnd({ on }) { blackOnEnd = on; },
     fade({ sec }) { setFade(sec); },
     standby(s) { setStandby(s); },
+    audioStandby({ on }) { audioStandby = !!on; plainStandby(); },
     countdown(c) { setCountdown(c.until ? c : null); },
     lyrics({ text }) { setLyrics(text); },
     subs({ on }) { showSubs(on); },

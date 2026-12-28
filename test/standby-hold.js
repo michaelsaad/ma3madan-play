@@ -1,6 +1,6 @@
 // Standby turned on by hand stays while videos change, until it is turned off (settings.standbyHold,
 // on by default); sound only always shows it. Also the phone's aspect ratio.
-// Run with VP_STANDBY_HOLD=1 VP_FAKE_PROJECTOR=1.
+// Run with VP_STANDBY_HOLD=1 on a one-screen PC (the last part checks the picture in the app's window).
 module.exports = async ({ js, ojs, log, wait, getOutputWin }) => {
   const check = async (name, want) => {
     const got = await js('JSON.stringify({ black: !!out.black, button: $("blackBtn").classList.contains("on"), playing: out.loaded && !out.paused })');
@@ -37,4 +37,18 @@ module.exports = async ({ js, ojs, log, wait, getOutputWin }) => {
   eq('unknown aspect ignored', await ojs('aspect'), '4:3');
   await js(`showSettings()`); await wait(400);
   eq('switch in Settings, on', String(await js(`document.querySelector('.switch[data-k="standbyHold"]').checked`)), 'true');
+  await js(`closeModal()`);
+
+  // "Standby screen for sound only" with one screen: the picture shows in this window, or doesn't.
+  const pic = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="#0a0"/></svg>`;
+  const file = require('path').join(process.env.VP_SELFTEST_DIR, 'standby.svg');
+  require('fs').writeFileSync(file, pic);
+  await js(`settings.standby = { kind: 'image', image: ${JSON.stringify(file)} }; applyStandby(); playItem(items.find(x => x.path?.endsWith('tone.mp3')))`); await wait(1500);
+  const seen = async () => JSON.stringify([await js('modeState.mode'), await ojs(`getComputedStyle(document.getElementById('standbyImg')).visibility === 'visible' && getComputedStyle(standby).opacity === '1'`), await js(`!$('audioBadge').hidden`)]);
+  eq('MP3, one screen: the standby picture, no note over it', await seen(), '["player",true,false]');
+  await js(`remoteCommand({ action: 'audioStandby', on: false })`); await wait(300);
+  eq('off from the phone: no picture, the note', await seen(), '["player",false,true]');
+  await js(`showSettings(); document.querySelector('.switch[data-k="audioStandby"]').click()`); await wait(300);
+  eq('on from Settings: the picture again', await seen(), '["player",true,false]');
+  await js(`settings.standby = { kind: 'black' }`);
 };
