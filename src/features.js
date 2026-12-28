@@ -397,6 +397,7 @@ function showSettings() {
         <div class="set-row"><span>${escapeHtml(t('sSoftEnd'))}<small>${escapeHtml(t('sSoftEndHint'))}</small></span>${seg('softEnd', [[3, '3 s'], [5, '5 s'], [8, '8 s']], softEndSec())}</div>
         ${sw('standbyHold', s.standbyHold !== false, t('sStandbyHold'), t('sStandbyHoldHint'))}
         ${sw('audioStandby', s.audioStandby !== false, t('sAudioStandby'), t('sAudioStandbyHint'))}
+        ${sw('phoneSound', !!s.phoneSound, t('sPhoneSound'), t('sPhoneSoundHint'))}
         ${sw('resume', s.resume !== false, t('sResume'), t('sResumeHint'))}
       </section>
       <section><h3>YouTube</h3>
@@ -427,7 +428,7 @@ function showSettings() {
       if (v === 'image' && !settings.standby.image) $('sbImagePick').click();
     }
   };
-  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); if (c.dataset.k === 'standbyHold') cmd('standbyHold', { on: c.checked }); if (c.dataset.k === 'audioStandby') setAudioStandby(c.checked); pushRemote(); };
+  for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); if (c.dataset.k === 'standbyHold') cmd('standbyHold', { on: c.checked }); if (c.dataset.k === 'phoneSound' && !c.checked) { cmd('phoneSound', { op: 'off' }); api.soundStop(); } if (c.dataset.k === 'audioStandby') setAudioStandby(c.checked); pushRemote(); };
   $('sbImagePick').onclick = async () => {
     const p = await api.pickImage(t('sbImage'));
     if (!p) return;
@@ -470,6 +471,14 @@ function renderRemoteBtn() {
 LinkPage.onStatus = s => { link = s; renderRemoteBtn(); renderRemoteModal(); };
 LinkPage.onMessage = async m => {
   if (m.type === 'cmd' && m.cmd && typeof m.cmd.action === 'string') remoteCommand(m.cmd);
+  // Sound on the phone (Settings, off by default): its WebRTC offer goes to the engine (output.html), which answers.
+  else if (m.type === 'sound' && typeof m.id === 'string' && (settings.phoneSound || m.op === 'off')) {
+    // First choice: straight over the local network (sound-server.js); else WebRTC, by its offer.
+    if (m.op === 'local') api.soundAllow(m.id).then(local => LinkPage.send({ type: 'sound', peer: m.peer, id: m.id, local }));
+    else if (m.op === 'offer' && typeof m.sdp === 'string' && m.sdp.length < 20000) cmd('phoneSound', { op: 'offer', id: m.id, peer: m.peer, sdp: m.sdp });
+    else if (m.op === 'lead' && typeof m.sec === 'number') cmd('phoneSound', { op: 'lead', id: m.id, sec: m.sec });
+    else if (m.op === 'off') { cmd('phoneSound', { op: 'off', id: m.id }); api.soundStop(m.id); }
+  }
   // YouTube search from the phone: just that phone gets the results.
   else if (m.type === 'ytsearch' && typeof m.q === 'string') {
     const r = await api.ytSearch(m.q);

@@ -14,6 +14,7 @@ const updater = require('./updater');
 const vocals = require('./vocals');
 const { qrSvg } = require('./lan');
 const { createHub } = require('./hub');
+const { createSoundServer } = require('./sound-server');
 const { createTray } = require('./tray');
 
 const APP_NAME = 'Ma3madan Play';
@@ -768,6 +769,18 @@ ipcMain.handle('file-exists', (_e, p) => !!p && fs.existsSync(p));
 // The phone app over WebRTC and the Wi-Fi page (no internet), both from the hub (hub.js), which
 // Ma3madan PPT shares when both are open.
 let hub = null;
+// "Sound on the phone": the local line (sound-server.js) between the engine and the phone.
+const toEngine = cmd => outputView?.webContents.send('cmd', cmd);
+const soundServer = createSoundServer({
+  onOpen: id => toEngine({ type: 'phoneSound', op: 'local', id }),
+  onClose: id => toEngine({ type: 'phoneSound', op: 'off', id }),
+});
+ipcMain.handle('sound-allow', async (e, id) => {
+  if (e.sender !== controlWin?.webContents || !settings.phoneSound) return null;
+  try { return await soundServer.allow(String(id)); } catch (err) { console.warn('sound', err.message); return null; }
+});
+ipcMain.on('sound-stop', (e, id) => { if (e.sender === controlWin?.webContents || e.sender === outputView?.webContents) soundServer.stop(id); });
+ipcMain.on('sound-piece', (e, p) => { if (e.sender === outputView?.webContents) soundServer.piece(p); });
 ipcMain.handle('remote-start', () => { hub?.start(); settings.remoteOn = true; saveSettings(); return { ok: true, on: true }; });
 ipcMain.handle('remote-stop', () => { hub?.stop(); settings.remoteOn = false; saveSettings(); return { on: false }; });
 ipcMain.handle('remote-info', () => ({ on: !!hub?.isOn() }));

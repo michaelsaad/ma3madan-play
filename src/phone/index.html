@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ma3madan-remote.pages.dev wss://ma3madan-remote.pages.dev; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://ma3madan-remote.pages.dev wss://ma3madan-remote.pages.dev http:; manifest-src 'self'">
 <meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -539,6 +539,7 @@
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-phonesound" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="18" rx="2.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 17.5h2M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-autonext" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 13.5v7l6-3.5z" fill="currentColor"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4v1M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4v-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -694,6 +695,11 @@
       <span id="volPct"></span>
     </div>
 
+    <section id="soundCard" class="card opts" hidden>
+      <p id="soundNote" class="phint" role="status" hidden></p>
+      <div id="soundSync" class="seg wide" style="grid-template-columns:1fr 1fr" hidden><button id="soundEarly" data-s="sndEarly"></button><button id="soundLate" data-s="sndLate"></button></div>
+      <p id="soundStats" class="phint" hidden></p>
+    </section>
     <section class="card opts">
       <div class="opt-row"><span data-s="speed"></span>
         <div id="speedSeg" class="seg"><button data-r="0.75">0.75×</button><button data-r="1">1×</button><button data-r="1.25">1.25×</button><button data-r="1.5">1.5×</button></div>
@@ -705,6 +711,7 @@
         <button id="subsBtn" hidden><svg><use href="#i-cc"/></svg><span data-s="subtitles"></span></button>
         <button id="evenBtn" hidden><svg><use href="#i-even"/></svg><span data-s="evenVolume"></span></button>
         <button id="audioStandbyBtn"><svg><use href="#i-soundscreen"/></svg><span data-s="audioStandby"></span></button>
+        <button id="soundBtn" hidden><svg><use href="#i-phonesound"/></svg><span data-s="snd"></span></button>
       </div>
       <div id="aspectList" class="toggles" hidden></div>
     </section>

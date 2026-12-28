@@ -1,6 +1,8 @@
 // UI strings. English is the default; Arabic switches the layout to RTL.
 const STRINGS = {
   en: {
+    sPhoneSound: "Sound on the phone",
+    sPhoneSoundHint: "The phone remote gets a button that plays the video's sound there instead of here. Same Wi-Fi only",
     sStandbyHold: "Standby stays until you turn it off",
     sStandbyHoldHint: "Turn it on (B) and it stays while you change videos. Off: playing a video hides it",
     sAudioStandby: "Standby screen for sound only",
@@ -386,6 +388,8 @@ const STRINGS = {
     pickTitle: 'Choose videos',
   },
   ar: {
+    sPhoneSound: "الصوت من الموبايل",
+    sPhoneSoundHint: "يظهر في ريموت الموبايل زر يُخرج صوت الفيديو من الموبايل بدل الكمبيوتر. على نفس الواي فاي فقط",
     sStandbyHold: "شاشة الانتظار تبقى حتى تغلقها أنت",
     sStandbyHoldHint: "شغّلها (B) وتبقى ظاهرة وأنت تنتقل بين الفيديوهات. عند الإيقاف: تشغيل أي فيديو يخفيها",
     sAudioStandby: "شاشة الانتظار مع الصوت فقط",

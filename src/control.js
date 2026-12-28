@@ -989,6 +989,7 @@ $('playSetBtn').onclick = openPlaySettings;
 api.onState(s => {
   const wasEnded = out.ended;
   const hadError = out.error;
+  if (s.phoneAnswer) { LinkPage.send({ type: 'sound', ...s.phoneAnswer }); delete s.phoneAnswer; }
   out = s;
   if (s.error && !hadError) {
     // Stream links expire; fetch a fresh one once and continue from the same spot.
@@ -1410,7 +1411,7 @@ function pushRemote() {
       lang: LANG, appName: t('appName'),
       title: out.loaded && it ? it.title : '', next: nextUp()?.title || '', nextId: nextUp()?.id || null, queued: queuedNext,
       even: settings.evenVolume !== false, softSec: softEndSec(),
-      caps: ['ytsearch', 'playNext', 'fadeOut', 'even', 'aspect'], // what this version can do (the phone adapts)
+      caps: ['ytsearch', 'playNext', 'fadeOut', 'even', 'aspect', ...(settings.phoneSound ? ['phoneSound'] : [])], phoneSound: out.phoneSound || null, // what this version can do (the phone adapts)
       loaded: out.loaded, paused: out.paused, buffering: out.buffering, time: out.time, duration: out.duration, rate: out.rate,
       black: standbyOn(), frozen: !!out.frozen, volume: out.volume, muted: out.muted,
       playingId, listName: activeList()?.name || '',

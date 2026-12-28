@@ -33,6 +33,7 @@ const S = {
     countdown: 'Countdown', cdStop: 'Stop the countdown', cdMsgPh: 'Message above the time', cdStart: 'Start', cdSound: 'Sound',
     cdLook_ring: 'Ring', cdLook_sand: 'Hourglass', cdLook_flip: 'Flip', cdLook_big: 'Bar', cdLook_corner: 'Corner',
     karaoke: 'Karaoke', removeVocals: 'No vocals', separating: 'Separating… {n}%',
+    snd: 'Sound here', sndTry: 'Connecting the sound…', sndAsk: 'If the phone asks about devices on your local network, choose Allow.', sndOn: 'The sound plays here, not on the computer', sndFail: 'The sound couldn’t connect. The phone and the computer must be on the same Wi-Fi.', sndEarly: 'Sound is early', sndLate: 'Sound is late', sndStats: 'Delay {d} ms · matched to the picture {o} · lost sound {g}',
     aspect: 'Aspect ratio', aspect_default: 'Default', aspect_fill: 'Stretch to fill', aspect_crop: 'Zoom (crop)',
     speed: 'Speed', autoNext: 'Auto next', loop: 'Loop', subtitles: 'Subtitles', searchPh: 'Search videos',
     adding: 'Adding…', online: 'YouTube · online', dlFailed: 'Download failed', preparing: 'Preparing…',
@@ -94,6 +95,7 @@ const S = {
     countdown: 'عدّ تنازلي', cdStop: 'إيقاف العدّ', cdMsgPh: 'رسالة فوق الوقت', cdStart: 'ابدأ', cdSound: 'صوت',
     cdLook_ring: 'دائرة', cdLook_sand: 'ساعة رملية', cdLook_flip: 'أرقام', cdLook_big: 'شريط', cdLook_corner: 'الركن',
     karaoke: 'كاريوكي', removeVocals: 'إزالة الصوت', separating: 'جارٍ الفصل… {n}%',
+    snd: 'الصوت هنا', sndTry: 'جارٍ توصيل الصوت…', sndAsk: 'إذا سألك الموبايل عن الأجهزة على الشبكة المحلية، اختر «سماح».', sndOn: 'الصوت يخرج من هنا وليس من الكمبيوتر', sndFail: 'تعذر توصيل الصوت. يجب أن يكون الموبايل والكمبيوتر على نفس الواي فاي.', sndEarly: 'الصوت سابق', sndLate: 'الصوت متأخر', sndStats: 'التأخير {d} ms · تعديل المزامنة {o} · صوت مفقود {g}',
     aspect: 'نسبة العرض', aspect_default: 'الافتراضي', aspect_fill: 'تمديد لملء الشاشة', aspect_crop: 'تكبير (قص)',
     speed: 'السرعة', autoNext: 'التالي تلقائيًا', loop: 'تكرار', subtitles: 'الترجمة', searchPh: 'ابحث في الفيديوهات',
     adding: 'جارٍ الإضافة…', online: 'يوتيوب · أونلاين', dlFailed: 'فشل التحميل', preparing: 'جارٍ التجهيز…',
@@ -373,6 +375,7 @@ function wireChannels(ctl, img, c, target, my) {
     else if (m.type === 'thumb' && conns[m.app]) arrived(m);
     else if (m.type === 'deck' && conns[m.app]?.onDeck) conns[m.app].onDeck(m);
     else if (m.type === 'search' && conns[m.app]?.onSearch) conns[m.app].onSearch(m);
+    else if (m.type === 'sound' && m.app === 'play') sound.answer(m);
     else if (m.type === 'ytsearch' && conns[m.app]?.onYtSearch) conns[m.app].onYtSearch(m);
   };
   const whole = MaLink.assembler();
@@ -784,7 +787,7 @@ setInterval(renderLost, 700);
 // ---------- the phone's screen stays on while it's the remote ----------
 let wakeLock = null;
 async function keepAwake() {
-  const want = link.state === 'connected' && shownTab() === 'ppt' && document.visibilityState === 'visible';
+  const want = link.state === 'connected' && (shownTab() === 'ppt' || sound.on) && document.visibilityState === 'visible';
   if (want && !wakeLock && navigator.wakeLock) {
     try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch {}
   } else if (!want && wakeLock) { try { await wakeLock.release(); } catch {} wakeLock = null; }
@@ -1399,7 +1402,235 @@ $('cdGo').onclick = () => startCd((Number($('cdMin').value) || 0) * 60 + Math.mi
 $('cdStop').onclick = () => { send({ action: 'countdown', minutes: 0 }); $('cdPanel').hidden = true; };
 
 for (const b of document.querySelectorAll('#speedSeg button')) b.onclick = () => send({ action: 'speed', r: Number(b.dataset.r) });
-// Aspect ratio: one button, named after the current shape unless it's the default; tapping it opens the choices under it.
+// ---------- the video's sound on this phone (when the computer allows it: its Settings) ----------
+// The computer sends the sound over WebRTC on a connection of its own. A half-second buffer here
+// hides Wi-Fi hiccups; this phone measures how late it plays and tells the computer, which runs
+// the sound that much ahead of the picture. What can't be measured (some Bluetooth speakers) is
+// set by hand with − / +.
+const sound = {
+  on: false, state: 'off', pc: null, id: null, el: null, ctx: null, timer: null, retry: null, last: null, lead: 0, lost: 0,
+  offset: Number(store.get('sound-offset', 0)) || 0,
+  // Milliseconds kept ready against Wi-Fi hiccups. It grows by itself where they're heard, and is
+  // remembered; the computer keeps the picture in step whatever it is.
+  MAKE: 0.015, // seconds between the sound leaving the video and its time stamp (measured in the tests)
+  BUFFER: Math.max(500, Math.min(1500, Number(store.get('sound-buffer', 500)) || 500)), rx: null, bad: 0,
+  grow() {
+    if (sound.BUFFER >= 1500) return;
+    sound.BUFFER += 250; store.set('sound-buffer', sound.BUFFER);
+    if (sound.rx) sound.setBuffer();
+  },
+  setBuffer() {
+    try { if ('jitterBufferTarget' in sound.rx) sound.rx.jitterBufferTarget = sound.BUFFER; else sound.rx.playoutDelayHint = sound.BUFFER / 1000; } catch {}
+  },
+  opus(sdp) {
+    const pt = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp)?.[1];
+    if (!pt) return sdp;
+    sdp = sdp.replace(new RegExp('a=fmtp:' + pt + ' .*'), 'a=fmtp:' + pt + ' minptime=10;useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=192000');
+    return new RegExp('a=rtcp-fb:' + pt + ' nack').test(sdp) ? sdp : sdp.replace(new RegExp('(a=rtpmap:' + pt + ' .*\\r?\\n)'), '$1a=rtcp-fb:' + pt + ' nack\r\n');
+  },
+  start() { // from a tap: browsers only let sound start from one
+    sound.on = true; sound.lost = 0;
+    if (!sound.el) { sound.el = new Audio(); sound.el.autoplay = true; document.body.appendChild(sound.el); }
+    sound.ctx ||= new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000, latencyHint: 'playback' });
+    sound.ctx.resume().catch(() => {});
+    sound.connect();
+    keepAwake();
+  },
+  stop() {
+    sound.on = false;
+    if (sound.id) conns.play.send({ type: 'sound', op: 'off', id: sound.id });
+    sound.close(); sound.state = 'off';
+    sound.ctx?.suspend().catch(() => {});
+    renderSound();
+  },
+  close() {
+    clearTimeout(sound.retry); clearInterval(sound.timer);
+    sound.abort?.abort(); sound.abort = null;
+    if (sound.pc) { sound.pc.onconnectionstatechange = null; sound.pc.close(); }
+    sound.pc = null; sound.last = null;
+  },
+  async connect() {
+    sound.close();
+    sound.state = 'try'; renderSound();
+    // (Tests: localStorage 'sound-rtc' uses only WebRTC.)
+    if (!store.get('sound-rtc', false)) {
+      const mineToo = sound.turn = {};
+      if (await sound.local()) return;
+      if (!sound.on || sound.turn !== mineToo) return;
+      sound.abort?.abort(); sound.abort = null;
+    }
+    const pc = sound.pc = new RTCPeerConnection({ iceServers: await MaLink.iceServers() });
+    const id = sound.id = 's-' + MaLink.randomId(6);
+    const mine = () => sound.pc === pc && sound.on;
+    pc.onconnectionstatechange = () => {
+      if (!mine()) return;
+      if (pc.connectionState === 'connected') { sound.state = 'on'; sound.since = Date.now(); sound.lead = 0; clearTimeout(sound.retry); sound.timer = setInterval(sound.measure, 1000); renderSound(); }
+      else if (pc.connectionState === 'failed') again();
+      else if (pc.connectionState === 'disconnected') { clearTimeout(sound.retry); sound.retry = setTimeout(() => { if (mine() && pc.connectionState !== 'connected') again(); }, 3000); }
+    };
+    // Didn't get through (or dropped): say so, and keep trying while it's switched on.
+    const again = () => { sound.state = 'fail'; renderSound(); clearTimeout(sound.retry); sound.retry = setTimeout(() => { if (mine()) sound.connect(); }, 2500); };
+    try {
+      const tr = pc.addTransceiver('audio', { direction: 'recvonly' });
+      sound.rx = tr.receiver; sound.setBuffer();
+      pc.ontrack = e => { if (mine()) { sound.el.srcObject = new MediaStream([e.track]); sound.el.play().catch(() => {}); } };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription({ type: 'offer', sdp: sound.opus(offer.sdp) });
+      await new Promise(ok => {
+        if (pc.iceGatheringState === 'complete') return ok();
+        pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') ok(); });
+        setTimeout(ok, 1500);
+      });
+      if (!mine()) return;
+      sound.retry = setTimeout(() => { if (mine() && sound.state !== 'on') again(); }, 12000);
+      // The remote itself is reconnecting: the offer would be lost, so try again shortly.
+      if (!conns.play.send({ type: 'sound', op: 'offer', id, sdp: pc.localDescription.sdp })) again();
+    } catch (e) { console.warn('sound', e); if (mine()) again(); }
+  },
+  // First choice: straight over the local network (the computer's sound-server.js). Plain sound over
+  // plain HTTP, so nothing is lost and no internet is used, also when this phone is the hotspot.
+  // Every piece says when it was made; it's played exactly BUFFER later by the two clocks.
+  asked: null, abort: null, turn: null,
+  now: () => performance.timeOrigin + performance.now(),
+  async local() {
+    const id = sound.id = 's-' + MaLink.randomId(6), ctl = sound.abort = new AbortController();
+    const live = () => sound.on && sound.abort === ctl && !ctl.signal.aborted;
+    const got = await new Promise(ok => {
+      sound.asked = ok; setTimeout(() => ok(null), 3000);
+      if (!conns.play.send({ type: 'sound', op: 'local', id })) ok(null);
+    });
+    if (!live() || !got) return false;
+    // Chrome asks once whether this app may reach devices on the local network: give time to answer.
+    let ask = false;
+    for (const name of ['local-network', 'local-network-access']) { try { ask ||= (await navigator.permissions.query({ name })).state === 'prompt'; } catch {} }
+    if (ask) { sound.state = 'ask'; renderSound(); }
+    const get = (host, path, signal) => fetch(`http://${host}:${got.port}${path}?k=${got.key}`, { cache: 'no-store', signal });
+    const find = new AbortController(), t0 = setTimeout(() => find.abort(), ask ? 25000 : 2500);
+    let host = null;
+    try { host = await Promise.any(got.hosts.map(h => get(h, '/t', find.signal).then(r => { if (!r.ok) throw 0; return h; }))); } catch {}
+    clearTimeout(t0); find.abort();
+    if (!live() || !host) return false;
+    // How far the computer's clock is from this one: the quickest answer of a few is the truest.
+    let clock = null;
+    const compare = async n => {
+      let best = null;
+      for (let i = 0; i < n && live(); i++) {
+        const a = sound.now(), r = await get(host, '/t', ctl.signal), t = Number(await r.text()), b = sound.now();
+        if (!best || b - a < best.rtt) best = { rtt: b - a, off: t - (a + b) / 2 };
+      }
+      if (best) clock = clock == null ? best.off : clock + Math.max(-3, Math.min(3, best.off - clock));
+    };
+    try {
+      await compare(10);
+      const res = await get(host, '/s', ctl.signal);
+      if (!res.ok || !live()) return false;
+      sound.play(res.body.getReader(), live, () => clock);
+      const again = async () => { if (!live()) return; try { await compare(6); } catch {} setTimeout(again, 10000); };
+      setTimeout(again, 10000);
+      return true;
+    } catch { return false; }
+  },
+  async play(reader, live, clock) {
+    let buf = new Uint8Array(0), rate = 0, size = 0, next = null, told = 0, tight = 0;
+    const fail = () => { if (live()) { sound.state = 'fail'; renderSound(); sound.retry = setTimeout(() => { if (live()) sound.connect(); }, 700); } };
+    // When a moment of the audio context is heard, by the computer's clock.
+    const heard = c => {
+      const ts = sound.ctx.getOutputTimestamp?.();
+      if (ts?.performanceTime > 0 && ts.contextTime > 0) return performance.timeOrigin + ts.performanceTime + (c - ts.contextTime) * 1000 + clock();
+      return sound.now() + (c - sound.ctx.currentTime + (sound.ctx.outputLatency || 0)) * 1000 + clock();
+    };
+    const piece = (at, pcm) => {
+      const ctx = sound.ctx, n = pcm.length / 2, b = ctx.createBuffer(2, n, rate), L = b.getChannelData(0), R = b.getChannelData(1);
+      let quiet = true;
+      for (let i = 0; i < n; i++) { L[i] = pcm[i * 2] / 32768; R[i] = pcm[i * 2 + 1] / 32768; if (pcm[i * 2] || pcm[i * 2 + 1]) quiet = false; }
+      const now = ctx.currentTime;
+      const want = Math.round((now + (at + sound.BUFFER - heard(now)) / 1000) * rate);
+      if (next == null || (quiet && Math.abs(next - want) > rate * 0.02)) next = want; // the first piece, or a silence: line up exactly
+      if (next / rate < now + 0.005) {
+        // Too late to play: this piece is lost. Carry on where the sound should be by now.
+        if (!quiet) { sound.lost += n / rate; if (++tight >= 2 && Date.now() - sound.bad > 8000) { sound.bad = Date.now(); tight = 0; sound.grow(); } }
+        next = null; return;
+      }
+      // One piece follows the other to the sample, so the joins can't be heard; the picture follows
+      // the sound (tell), not the other way round. Far off (a dropped piece, a clock set): line up again.
+      if (Math.abs(next - want) > rate * 0.08) next = want;
+      const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(next / rate);
+      const lead = (heard(next / rate) - at) / 1000 + sound.MAKE;
+      sound.lead = sound.lead ? sound.lead * 0.95 + lead * 0.05 : lead;
+      if (Math.abs(lead - sound.lead) > 0.1) sound.lead = lead;
+      next += n;
+      if (Date.now() - told > 1000) { told = Date.now(); sound.tell(); renderSound(); }
+    };
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done || !live()) break;
+        const all = new Uint8Array(buf.length + value.length); all.set(buf); all.set(value, buf.length); buf = all;
+        if (!rate && buf.length >= 8) {
+          const h = new DataView(buf.buffer); rate = h.getUint32(0, true); size = h.getUint32(4, true); buf = buf.slice(8);
+          if (!(rate >= 8000 && rate <= 192000 && size > 0 && size < 100000)) break;
+          if (sound.ctx.sampleRate !== rate) { sound.ctx.close(); sound.ctx = new AudioContext({ sampleRate: rate, latencyHint: 'playback' }); }
+          await sound.ctx.resume();
+          sound.state = 'on'; sound.lead = 0; renderSound();
+        }
+        while (rate && buf.length >= 8 + size) {
+          const one = buf.slice(0, 8 + size); buf = buf.slice(8 + size);
+          piece(new DataView(one.buffer).getFloat64(0, true), new Int16Array(one.buffer, 8));
+        }
+      }
+    } catch {}
+    fail();
+  },
+  async answer(m) {
+    if (m.id === sound.id && 'local' in m) { sound.asked?.(m.local); return; }
+    if (!sound.pc || m.id !== sound.id || typeof m.sdp !== 'string' || sound.pc.signalingState !== 'have-local-offer') return;
+    try { await sound.pc.setRemoteDescription({ type: 'answer', sdp: sound.opus(m.sdp) }); } catch (e) { console.warn('sound', e); }
+  },
+  // How late the sound is heard: on the way + in the buffer + in this phone's own output.
+  async measure() {
+    if (!sound.pc) return;
+    let rtp = null, rtt = 0;
+    (await sound.pc.getStats()).forEach(s => {
+      if (s.type === 'inbound-rtp' && s.kind === 'audio') rtp = s;
+      if (s.type === 'candidate-pair' && s.nominated && s.currentRoundTripTime) rtt = s.currentRoundTripTime;
+    });
+    if (!rtp) return;
+    const was = sound.last; sound.last = rtp;
+    const before = sound.lost;
+    sound.lost = Math.max(0, (rtp.concealedSamples || 0) - (rtp.silentConcealedSamples || 0)) / 48000;
+    // Something was heard missing (not the first seconds, while the buffer fills): keep more ready.
+    if (was && Date.now() - sound.since > 6000 && Date.now() - sound.bad > 8000 && sound.lost - before > 0.03) { sound.bad = Date.now(); sound.grow(); }
+    if (!was || rtp.jitterBufferEmittedCount <= was.jitterBufferEmittedCount) return;
+    const buffer = (rtp.jitterBufferDelay - was.jitterBufferDelay) / (rtp.jitterBufferEmittedCount - was.jitterBufferEmittedCount);
+    // The buffer is still filling: too soon to tell the computer anything.
+    if (buffer < sound.BUFFER / 1000 * 0.8 && Date.now() - sound.since < 6000) return;
+    const output = Math.min(0.6, sound.ctx?.outputLatency || 0);
+    const now = 0.085 + rtt / 2 + buffer + output; // 0.085: making and unpacking the sound packets (measured)
+    sound.lead = sound.lead ? sound.lead * 0.7 + now * 0.3 : now;
+    sound.tell(); renderSound();
+  },
+  tell() { conns.play.send({ type: 'sound', op: 'lead', id: sound.id, sec: Math.max(0, Math.min(3, sound.lead + sound.offset / 1000)) }); },
+  nudge(ms) { sound.offset = Math.max(-1000, Math.min(1500, sound.offset + ms)); store.set('sound-offset', sound.offset); sound.tell(); renderSound(); },
+};
+// Back on the screen (a call came in, the phone was locked): make sure it's still playing.
+document.addEventListener('visibilitychange', () => { if (sound.on && document.visibilityState === 'visible') { sound.ctx?.resume().catch(() => {}); sound.el?.play().catch(() => {}); } });
+function renderSound() {
+  const has = (st.caps || []).includes('phoneSound');
+  if (sound.on && st.caps && !has) { sound.stop(); return; } // turned off on the computer
+  $('soundBtn').hidden = !has;
+  $('soundCard').hidden = !sound.on;
+  $('soundBtn').classList.toggle('on', sound.on);
+  $('soundNote').hidden = !sound.on;
+  $('soundNote').textContent = t(sound.state === 'on' ? 'sndOn' : sound.state === 'fail' ? 'sndFail' : sound.state === 'ask' ? 'sndAsk' : 'sndTry');
+  $('soundSync').hidden = $('soundStats').hidden = !(sound.on && sound.state === 'on');
+  $('soundStats').textContent = t('sndStats', { d: Math.round(sound.lead * 1000), o: (sound.offset > 0 ? '+' : '') + sound.offset, g: sound.lost.toFixed(1) + ' s' });
+}
+addEventListener('pagehide', () => { if (sound.on && sound.id) conns.play.send({ type: 'sound', op: 'off', id: sound.id }); }); // closed: the sound goes back at once
+$('soundBtn').onclick = () => (sound.on ? sound.stop() : sound.start());
+$('soundLate').onclick = () => sound.nudge(50);   // heard late: send it earlier
+$('soundEarly').onclick = () => sound.nudge(-50);
+
+// Aspect ratio: one button with the current shape; tapping it opens the choices under it.
 const ASPECTS = ['default', 'fill', 'crop', '16:9', '4:3', '16:10', '1:1', '5:4', '2.21:1', '2.35:1', '2.39:1'];
 const aspectName = a => (a.includes(':') ? a : t('aspect_' + a));
 $('aspectBtn').onclick = () => { $('aspectList').hidden = !$('aspectList').hidden; $('aspectBtn').setAttribute('aria-expanded', String(!$('aspectList').hidden)); };
@@ -1495,6 +1726,7 @@ function renderMore() {
   // Newer computers only (an older Ma3madan Play doesn't know these).
   const has = k => (st.caps || []).includes(k);
   renderAspect(has('aspect'));
+  renderSound();
   $('evenBtn').hidden = !has('even');
   $('evenBtn').classList.toggle('on', !!st.even);
   $('fadeOutBtn').hidden = !has('fadeOut');
