@@ -1,4 +1,4 @@
-// YouTube support through yt-dlp: downloading to disk, and resolving stream URLs.
+// YouTube and SoundCloud support through yt-dlp: downloading to disk, and resolving stream URLs.
 //
 // Neither tool is bundled with the installer; each is fetched the first time it's needed, checked
 // against a SHA-256 hash, and kept in userData/bin:
@@ -94,8 +94,12 @@ const runYtdlp = async args => spawn(await ensureYtdlp(), args, { windowsHide: t
 function lastError(stderr, code) {
   const lines = stderr.split(/\r?\n/);
   const msg = lines.filter(l => /ERROR/.test(l)).pop() || lines.filter(Boolean).pop() || `exit ${code}`;
+  // SoundCloud tracks that are locked (DRM), or that only offer a 30-second preview: not playable.
+  if (/DRM protected/i.test(stderr) || (/soundcloud/i.test(stderr) && /Requested format is not available/i.test(stderr))) return 'PROTECTED';
   return msg.replace(/^ERROR:\s*/, '');
 }
+const isSoundCloud = url => /^https?:\/\/(?:[\w-]+\.)?soundcloud\.com\//i.test(url);
+const SOUND_FORMAT = 'ba[format_id!*=preview]'; // never SoundCloud's 30-second previews
 
 // ---------- downloads ----------
 // kind 'video': one ordinary MP4 (picture and sound merged by FFmpeg, fetched on first use), so the
@@ -112,7 +116,7 @@ async function download(id, url, outDir, kind, onUpdate) {
   let proc;
   try {
     const format = mp3
-      ? ['-f', 'ba', '-x', '--audio-format', 'mp3', '--audio-quality', '0', '--ffmpeg-location', await ensureFfmpeg()]
+      ? ['-f', isSoundCloud(url) ? SOUND_FORMAT : 'ba', '-N', '4', '-x', '--audio-format', 'mp3', '--audio-quality', '0', '--ffmpeg-location', await ensureFfmpeg()]
       : ['-f', 'bv*+ba/b', '--merge-output-format', 'mp4', '--ffmpeg-location', await ensureFfmpeg()];
     proc = await runYtdlp([
       ...baseArgs(),
@@ -214,7 +218,57 @@ function buildLadder(formats) {
 const streamCache = new Map(); // url -> { at, info }
 const STREAM_TTL = 2 * 60 * 60 * 1000; // YouTube links expire after ~6h
 
-async function resolveStream(url, force) {
+// SoundCloud serves a track in small pieces the player can't seek in, so playing one online fetches
+// it first (a few seconds, small files) into a folder that empties itself after a week.
+const soundDir = () => path.join(app.getPath('userData'), 'sound-cache');
+let soundPruned = false;
+function pruneSounds() {
+  if (soundPruned) return;
+  soundPruned = true;
+  try {
+    for (const f of fs.readdirSync(soundDir())) {
+      const p = path.join(soundDir(), f);
+      if (Date.now() - fs.statSync(p).mtimeMs > 7 * 24 * 60 * 60 * 1000) fs.unlinkSync(p);
+    }
+  } catch {}
+}
+function runText(args, seconds) {
+  return runYtdlp(args).then(proc => new Promise((resolve, reject) => {
+    let out = '', stderr = '';
+    const kill = setTimeout(() => proc.kill(), seconds * 1000);
+    proc.stdout.setEncoding('utf8');
+    proc.stdout.on('data', d => { out += d; });
+    proc.stderr.setEncoding('utf8');
+    proc.stderr.on('data', d => { stderr += d; });
+    proc.on('error', e => { clearTimeout(kill); reject(e); });
+    proc.on('close', code => { clearTimeout(kill); if (code === 0) resolve(out); else reject(Object.assign(new Error(lastError(stderr, code)), { out })); });
+  }));
+}
+const soundFetching = new Map(); // url -> pending, so two clicks don't fetch it twice
+// play false: only its name and length (adding it to the list).
+async function resolveSound(url, force, play) {
+  const hit = streamCache.get(url);
+  if (hit && !force && (hit.info.file ? fs.existsSync(hit.info.file) : !play)) return hit.info;
+  if (soundFetching.has(url)) { await soundFetching.get(url).catch(() => {}); return resolveSound(url, false, play); }
+  const work = (async () => {
+    pruneSounds();
+    const base = ['--ignore-config', '--no-playlist', '--encoding', 'utf-8', '-f', SOUND_FORMAT];
+    const more = play ? ['--no-simulate', '-N', '8', '--ffmpeg-location', await ensureFfmpeg(), ...(force ? ['--force-overwrites'] : []), '--print', 'after_move:FILE|%(filepath)s', '-o', path.join(soundDir(), '%(id)s.%(ext)s')] : [];
+    const out = await runText([...base, '--print', 'INFO|%(.{title,duration,thumbnail})j', ...more, '--', url], play ? 300 : 40);
+    const line = k => out.split(/\r?\n/).find(l => l.startsWith(k + '|'))?.slice(k.length + 1);
+    const i = JSON.parse(line('INFO')), file = play ? line('FILE')?.trim() : null;
+    if (play && !(file && fs.existsSync(file))) throw new Error('No playable format');
+    const info = { title: i.title, duration: i.duration || 0, file, thumbnail: soundThumb(i.thumbnail) };
+    streamCache.set(url, { at: Date.now(), info });
+    return info;
+  })();
+  soundFetching.set(url, work);
+  try { return await work; } finally { soundFetching.delete(url); }
+}
+const soundThumb = u => (u ? u.replace(/-(?:original|large|mini|t\d+x\d+)\.\w+$/, '-t300x300.jpg') : null);
+
+async function resolveStream(url, force, play = true) {
+  if (isSoundCloud(url)) return resolveSound(url, force, play);
   const hit = streamCache.get(url);
   if (!force && hit && Date.now() - hit.at < STREAM_TTL) return hit.info;
   const proc = await runYtdlp(['-j', ...baseArgs(), '--', url]);
@@ -243,37 +297,50 @@ async function resolveStream(url, force) {
   });
 }
 
-// ---------- search (from the phone) ----------
-// YouTube's first results for the words: id, title, length, channel. Only the list (no video
-// details), so it takes a second or two. Kept a few minutes: the same words again are instant.
+// ---------- search (the search window, and the phone) and playlists ----------
+// What each entry becomes: { id, url, title, duration, channel, thumb, sound? }.
+function toEntry(e) {
+  const title = String(e?.title || '').slice(0, 200), duration = Math.round(e?.duration || 0), channel = String(e?.channel || e?.uploader || '').slice(0, 80);
+  const page = e?.webpage_url || e?.url || '';
+  if (isSoundCloud(page)) {
+    const art = (e.thumbnails || []).find(x => x.id === 't300x300')?.url || soundThumb(e.thumbnail);
+    // Exactly 30 s: only the preview is free, so it can't be played here.
+    return title && duration !== 30 ? { id: String(e.id), url: page, title, duration, channel, thumb: art || null, sound: true } : null;
+  }
+  if (!/^[\w-]{11}$/.test(e?.id || '') || e.live_status === 'is_live' || /^\[(Private|Deleted) video\]$/i.test(title)) return null;
+  return { id: e.id, url: 'https://www.youtube.com/watch?v=' + e.id, title, duration, channel, thumb: `https://i.ytimg.com/vi/${e.id}/mqdefault.jpg` };
+}
+// Only the list (no video details), so it's quick: { title, list }.
+async function getList(target, seconds, extra = ['--flat-playlist']) {
+  let out;
+  try { out = await runText(['--ignore-config', '--encoding', 'utf-8', '-J', '--no-warnings', ...extra, '--', target], seconds); }
+  catch (e) { if (!e.out?.trim().startsWith('{')) throw e; out = e.out; } // some entries failed, the rest are fine
+  const info = JSON.parse(out), seen = new Set();
+  return { title: String(info.title || ''), list: (info.entries || []).map(toEntry).filter(e => e && !seen.has(e.url) && seen.add(e.url)) };
+}
+
+// A playlist's videos (the first 500), without the private and deleted ones. A SoundCloud set comes
+// without names, so each track is looked up (the first 100; the locked ones drop out).
+async function playlist(url) {
+  if (isSoundCloud(url)) return getList(url, 180, ['-i', '--playlist-end', '100', '-f', SOUND_FORMAT]);
+  const id = new URL(url).searchParams.get('list') || '';
+  if (!/^[\w-]{10,}$/.test(id)) throw new Error('bad link');
+  return getList('https://www.youtube.com/playlist?list=' + id, 60, ['--flat-playlist', '--playlist-end', '500']);
+}
+
+// The first results for the words. Kept a few minutes: the same words again are instant.
 const searchCache = new Map();
-async function search(q) {
+async function search(q, { site = 'youtube', n = 12 } = {}) {
   q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
   if (q.length < 2) return [];
-  const hit = searchCache.get(q.toLowerCase());
+  n = Math.max(1, Math.min(60, Number(n) || 12));
+  const target = (site === 'soundcloud' ? 'scsearch' : 'ytsearch') + n + ':' + q, key = target.toLowerCase();
+  const hit = searchCache.get(key);
   if (hit && Date.now() - hit.at < 10 * 60000) return hit.list;
-  const proc = await runYtdlp(['--ignore-config', '--encoding', 'utf-8', '--flat-playlist', '-J', '--no-warnings', '--', 'ytsearch12:' + q]);
-  return new Promise((resolve, reject) => {
-    let out = '', stderr = '';
-    const kill = setTimeout(() => proc.kill(), 20000);
-    proc.stdout.setEncoding('utf8');
-    proc.stdout.on('data', d => { out += d; });
-    proc.stderr.setEncoding('utf8');
-    proc.stderr.on('data', d => { stderr += d; });
-    proc.on('error', e => { clearTimeout(kill); reject(e); });
-    proc.on('close', code => {
-      clearTimeout(kill);
-      if (code !== 0) return reject(new Error(lastError(stderr, code)));
-      try {
-        const list = (JSON.parse(out).entries || [])
-          .filter(e => /^[\w-]{11}$/.test(e.id || '') && e.live_status !== 'is_live')
-          .map(e => ({ id: e.id, title: String(e.title || '').slice(0, 200), duration: Math.round(e.duration || 0), channel: String(e.channel || e.uploader || '').slice(0, 80) }));
-        searchCache.set(q.toLowerCase(), { at: Date.now(), list });
-        if (searchCache.size > 50) searchCache.delete(searchCache.keys().next().value);
-        resolve(list);
-      } catch (e) { reject(e); }
-    });
-  });
+  const { list } = await getList(target, 30);
+  searchCache.set(key, { at: Date.now(), list });
+  if (searchCache.size > 50) searchCache.delete(searchCache.keys().next().value);
+  return list;
 }
 
 async function updateYtdlp() {
@@ -291,4 +358,4 @@ async function updateYtdlp() {
 
 const isInstalled = () => fs.existsSync(binPath('yt-dlp.exe'));
 
-module.exports = { download, cancelDownload, resolveStream, search, updateYtdlp, setSetupListener, ensureFfmpeg, isInstalled };
+module.exports = { download, cancelDownload, resolveStream, search, playlist, updateYtdlp, setSetupListener, ensureFfmpeg, isInstalled };

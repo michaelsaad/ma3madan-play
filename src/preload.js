@@ -68,8 +68,9 @@ contextBridge.exposeInMainWorld('api', {
   onDownload: fn => on('download', fn),
   updateYtdlp: () => ipcRenderer.invoke('ytdlp-update'),
   onToolSetup: fn => on('tool-setup', fn),
-  resolveStream: (url, force) => ipcRenderer.invoke('stream-resolve', url, force),
-  ytSearch: q => ipcRenderer.invoke('yt-search', q),
+  resolveStream: (url, force, play) => ipcRenderer.invoke('stream-resolve', url, force, play),
+  ytPlaylist: url => ipcRenderer.invoke('yt-playlist', url),
+  ytSearch: (q, opts) => ipcRenderer.invoke('yt-search', q, opts),
   streamSpeed: () => ipcRenderer.invoke('stream-speed'),
   openExternal: url => ipcRenderer.send('open-external', url),
 

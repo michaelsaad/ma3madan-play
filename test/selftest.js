@@ -65,7 +65,9 @@ module.exports = async ({ getControl, getOutput, getOutputWin, getMode, setMode,
     if (process.env.VP_UI_ONLY) { await require('./ui')({ js, log, wait, shot, getMode, getControl, getOutputWin, setShowOn: s => setShowOnFn(s) }); log('DONE'); app.quit(); return; }
     if (process.env.VP_TRAY_WAKE) { await require('./tray-wake')({ js, log, wait, shot, getMode, getControl, getOutputWin }); log('DONE'); app.quit(); return; }
     if (process.env.VP_PHONE_SOUND) { await require('./phone-sound')({ js, ojs, log, wait }); log('DONE'); app.quit(); return; }
-    if (process.env.VP_STANDBY_HOLD) { await require('./standby-hold')({ js, ojs, log, wait, getOutputWin }); log('DONE'); app.quit(); return; }
+    if (process.env.VP_STANDBY_HOLD) { await require('./standby-hold')({ js, ojs, log, wait, shot }); log('DONE'); app.quit(); return; }
+    if (process.env.VP_FIND) { await require('./find')({ js, log, wait, shot }); log('DONE'); app.quit(); return; }
+    if (process.env.VP_PLAYLIST) { await require('./playlist')({ js, log, wait, shot }); log('DONE'); app.quit(); return; }
     if (process.env.VP_STANDBY_OFF) { await require('./standby-off')({ js, ojs, log, wait, getMode, getOutputWin, screensChanged }); log('DONE'); app.quit(); return; }
     if (process.env.VP_STREAM_ONLY) { await require('./stream')({ js, ojs, log, wait }); log('DONE'); app.quit(); return; }
 

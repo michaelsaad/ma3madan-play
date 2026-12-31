@@ -1,7 +1,7 @@
 // Standby turned on by hand stays while videos change, until it is turned off (settings.standbyHold,
 // on by default); sound only always shows it. Also the phone's aspect ratio.
 // Run with VP_STANDBY_HOLD=1 on a one-screen PC (the last part checks the picture in the app's window).
-module.exports = async ({ js, ojs, log, wait, getOutputWin }) => {
+module.exports = async ({ js, ojs, log, wait, shot }) => {
   const check = async (name, want) => {
     const got = await js('JSON.stringify({ black: !!out.black, button: $("blackBtn").classList.contains("on"), playing: out.loaded && !out.paused })');
     log((got === JSON.stringify(want) ? 'ok   ' : 'FAIL ') + name, got);
@@ -45,10 +45,35 @@ module.exports = async ({ js, ojs, log, wait, getOutputWin }) => {
   require('fs').writeFileSync(file, pic);
   await js(`settings.standby = { kind: 'image', image: ${JSON.stringify(file)} }; applyStandby(); playItem(items.find(x => x.path?.endsWith('tone.mp3')))`); await wait(1500);
   const seen = async () => JSON.stringify([await js('modeState.mode'), await ojs(`getComputedStyle(document.getElementById('standbyImg')).visibility === 'visible' && getComputedStyle(standby).opacity === '1'`), await js(`!$('audioBadge').hidden`)]);
+  for (let i = 0; i < 12 && await seen() !== '["player",true,false]'; i++) { log('  not yet:', await ojs(`JSON.stringify([standby.className, getComputedStyle(standby).opacity, audioOnly, document.getElementById('standbyImg').hidden])`)); await wait(250); }
   eq('MP3, one screen: the standby picture, no note over it', await seen(), '["player",true,false]');
   await js(`remoteCommand({ action: 'audioStandby', on: false })`); await wait(300);
   eq('off from the phone: no picture, the note', await seen(), '["player",false,true]');
   await js(`showSettings(); document.querySelector('.switch[data-k="audioStandby"]').click()`); await wait(300);
   eq('on from Settings: the picture again', await seen(), '["player",true,false]');
-  await js(`settings.standby = { kind: 'black' }`);
+  // The button by the standby one, and a screen of their own for sound files.
+  await js(`$('audioScreenBtn').click()`); await wait(300);
+  eq('its button: off', JSON.stringify([await seen(), await js(`$('audioScreenBtn').classList.contains('on')`)]), JSON.stringify(['["player",false,true]', false]));
+  await js(`$('audioScreenBtn').click()`); await wait(300);
+  eq('its button: on again', await seen(), '["player",true,false]');
+  const text = () => ojs(`JSON.stringify([!document.getElementById('standbyText').hidden, !document.getElementById('standbyImg').hidden])`);
+  await js(`setScreen('audioScreen', { kind: 'text', text: 'Hymn' })`); await wait(400);
+  eq('own screen for sound: the text', await text(), '[true,false]');
+  await js(`showSettings()`); await wait(500);
+  await shot('audio-screen-settings'); await js(`closeModal()`); await wait(300);
+  await play(ids[0]); await press();
+  eq('standby over a video: the normal picture', await text(), '[false,true]');
+  await press();
+  await js(`playItem(items.find(x => x.path?.endsWith('tone.mp3')))`); await wait(300);
+  eq('video to MP3: its own screen from the start of the fade', await text(), '[true,false]');
+  await wait(2000);
+  await js(`setScreen('audioScreen', { kind: 'same' })`); await wait(400);
+  eq('same as standby: the picture', await text(), '[false,true]');
+
+  // Many downloads at once: they scroll, and the list stays in reach.
+  await js(`for (let i = 0; i < 15; i++) downloads.set('t' + i, { title: 'Video ' + i, status: 'downloading', percent: 5 * i }); renderDownloads(); $('downloads').scrollTop = 200; renderDownloads()`); await wait(300);
+  const box = JSON.parse(await js(`(d => JSON.stringify({ scrolls: d.scrollHeight > d.clientHeight, top: d.scrollTop, list: $('playlist').clientHeight, fits: document.querySelector('.side').scrollHeight <= document.querySelector('.side').clientHeight }))($('downloads'))`));
+  log((box.scrolls && box.top === 200 && box.list >= 100 && box.fits ? 'ok   ' : 'FAIL ') + '15 downloads', JSON.stringify(box));
+  await shot('many-downloads');
+  await js(`downloads.clear(); renderDownloads(); settings.standby = { kind: 'black' }`);
 };

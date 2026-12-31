@@ -38,9 +38,11 @@ It plays your own video files and YouTube links, streamed directly or downloaded
 - **Presenter mode (two screens).** The projector shows a clean, full-screen video: no controls, no pop-ups, and the mouse only shows while you move it there. Your laptop shows the controls and a live preview of the projector.
 - **Player mode (one screen).** The video plays inside the window like a normal player. Full screen with `F` or a double-click, `Esc` to leave. The app picks the mode by itself: Presenter when a second screen is connected, Player when there isn't one or when you open a video from Explorer. **Show on** changes it any time.
 - **Local files.** MP4, MKV, WebM and MOV video. Drag files in or use **Add videos**.
-- **Audio too.** MP3, WAV, M4A/AAC, FLAC, and WhatsApp voice notes (`.opus`/`.ogg`). Audio plays with sound only: the projector stays black.
+- **Audio too.** MP3, WAV, M4A/AAC, FLAC, and WhatsApp voice notes (`.opus`/`.ogg`). While it plays, the audience sees a screen just for sound files: the same as standby, or its own picture, looping video or text (**Settings**). Its button, next to the standby one, turns it off and on.
 - **Vocal remover (karaoke).** Split any song or video into music and vocals, then mix them live while it plays: karaoke, vocals only, or anything in between. Save any mix as an MP3.
-- **YouTube.**
+- **YouTube and SoundCloud.**
+  - **Search** both inside the app: type words instead of a link, then play a result, add it to the list or download it.
+  - **Playlists.** Paste a playlist's link, tick what you want, then add it all to stream or download it all, as videos or MP3s.
   - **Stream** plays a link right away without downloading it. Quality follows the connection, like on YouTube: it goes up to 1080p when the internet is fast and down when it's slow, without interrupting the picture.
   - **Download** saves the video to your PC as a single MP4 (up to 1080p) so it plays offline, or just the sound as an **MP3**.
   - Streamed something and want to keep it? Use the item's **⋯** menu (or right-click) → **Download video** or **Download as MP3**. The same menu opens the file's folder or the YouTube link.
@@ -216,8 +218,10 @@ Other scripts:
 | `src/main.js` | Electron main process: windows, screens, Player/Presenter modes, theme, settings, Recents, IPC |
 | `src/control.html` · `control.js` · `control.css` | The operator window |
 | `src/features.js` | Saved lists, search, the list check, video settings, lyrics, standby, countdown, settings, the phone remote, shortcuts, the welcome tour, copied links, mini mode |
+| `src/find.js` | The search window (YouTube and SoundCloud) |
+| `src/playlist.js` | Playlists: picking the videos, adding or downloading them all |
 | `src/output.html` | The video engine (on the projector in Presenter mode, inside the main window in Player mode): playback, fades, standby screen, countdown, lyrics, subtitles, Web Audio volume boost, aspect ratio, stream buffering and automatic quality (two video elements, so a higher quality takes over at the same frame) |
-| `src/youtube.js` | yt-dlp: downloads, and resolving stream formats into a quality ladder |
+| `src/youtube.js` | yt-dlp: search, playlists, downloads, SoundCloud tracks, and resolving stream formats into a quality ladder |
 | `src/stream-proxy.js` | Local proxy that fetches YouTube streams in chunks, so they aren't throttled to playback speed, and measures the connection speed for auto quality |
 | `src/hub.js` | One phone link for this app and [Ma3madan PPT](https://github.com/michaelsaad/ma3madan-ppt): the first one with the remote on holds it, the other joins it over a named pipe and takes over when the first closes. Keeps the trusted phones (`%APPDATA%\Ma3madan\link.json`) |
 | `src/link.js` · `link-host.js` · `link-page.js` | The WebRTC side: pairing, each phone's own key, signaling, and the direct (or relayed) connection to [Ma3madan Remote](https://github.com/michaelsaad/ma3madan-remote) |
@@ -244,7 +248,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 Only files built by this repository's GitHub Actions workflow from its public source code are signed. Each signing request is approved by hand.
 
-**Privacy:** the app doesn't collect, store or send any personal data or usage statistics. It connects to the internet only when you ask it to: YouTube when you stream or download a link; GitHub to set up or update its tools (yt-dlp, FFmpeg, the vocal remover) and to check for app updates; and MVSEP only if you choose the online vocal remover, which uploads that song's sound for separation. The phone remote, when you turn it on, connects only to phones you trusted: the Ma3madan Remote app finds the laptop through a signaling server that passes on only encrypted messages and keeps none of them, then talks to it directly over the Wi-Fi (or through an encrypted relay that can't read it either); the Wi-Fi page is served only on your local network. The MVSEP key is stored encrypted by Windows for your user account. Settings, lists and the list of recent videos stay on your computer.
+**Privacy:** the app doesn't collect, store or send any personal data or usage statistics. It connects to the internet only when you ask it to: YouTube or SoundCloud when you search, stream or download; GitHub to set up or update its tools (yt-dlp, FFmpeg, the vocal remover) and to check for app updates; and MVSEP only if you choose the online vocal remover, which uploads that song's sound for separation. The phone remote, when you turn it on, connects only to phones you trusted: the Ma3madan Remote app finds the laptop through a signaling server that passes on only encrypted messages and keeps none of them, then talks to it directly over the Wi-Fi (or through an encrypted relay that can't read it either); the Wi-Fi page is served only on your local network. The MVSEP key is stored encrypted by Windows for your user account. Settings, lists and the list of recent videos stay on your computer.
 
 ## Third-party software
 
@@ -256,7 +260,7 @@ Only files built by this repository's GitHub Actions workflow from its public so
 - [MVSEP](https://mvsep.com), an online service used only if you choose it, under its own terms
 - [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), bundled for the phone remote's QR code
 
-Only use YouTube content you have the right to show, and follow YouTube's Terms of Service.
+Only use YouTube and SoundCloud content you have the right to show, and follow their Terms of Service.
 
 ## License
 

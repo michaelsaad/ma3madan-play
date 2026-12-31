@@ -141,6 +141,8 @@
   let holdOn = true;       // setting: off = playing anything uncovers the screen
   const covered = () => audioOnly || (holdOn && held); // standby stays while something plays
   let audioOnly = false;   // MP3, voice notes…: sound only, the projector shows standby
+  const screens = { standby: {}, audio: {} }; // what each one shows: { kind, image, text }
+  let audioScreenUp = false; // the sound files' screen is the one drawn (not the normal standby)
   let level = 1;           // 0–2; above 1 is boosted through Web Audio, like VLC's 200%
   let itemLevel = 1;       // this video's own volume (some videos are much quieter than others)
   let aspect = 'default';
@@ -712,8 +714,11 @@
   }
 
   // ---------- standby, countdown, lyrics, subtitles ----------
-  function setBlack(on) {
+  // Sound files have a screen of their own (settings.audioScreen). forAudio: which one to show; it
+  // only changes while the screen is up, so a fade-out never swaps the picture halfway.
+  function setBlack(on, forAudio = audioOnly) {
     blackOn = on; standby.classList.toggle('off', !on);
+    if (on && forAudio !== audioScreenUp) { audioScreenUp = forAudio; setStandby(forAudio ? screens.audio : screens.standby); }
     plainStandby();
     // A standby video only runs while it can be seen.
     const sv = document.getElementById('standbyVid');
@@ -722,7 +727,7 @@
   }
   // (On a projector the whole window steps aside instead: main.js, audioOnlyScreens.)
   let audioStandby = true;
-  function plainStandby() { standby.classList.toggle('plain', audioOnly && !audioStandby && !(holdOn && held)); }
+  function plainStandby() { standby.classList.toggle('plain', audioScreenUp && !audioStandby); }
   function setFade(sec) {
     fadeSec = Math.max(0, Math.min(5, Number(sec) || 0));
     document.body.style.setProperty('--fade', (fadeSec > 0 ? fadeSec : 0.2) + 's');
@@ -945,7 +950,7 @@
       clearTimeout(pendingLoad);
       const showing = current && wantPlay && !blackOn && !audioOnly && !stalled;
       if (fadeSec > 0 && showing) {
-        setBlack(true);
+        setBlack(true, !!opts.audio);
         fadeAudio(0, fadeSec);
         pendingLoad = setTimeout(() => handlers.loadNow(opts), fadeSec * 1000);
         return;
@@ -1049,7 +1054,7 @@
     itemVolume({ v: vol }) { setItemLevel(vol); push(); },
     mute({ m }) { const on = m ?? !v.muted; for (const el of allEls()) el.muted = on; push(); },
     mix({ music, vocals }) { mix = { music: music ?? mix.music, vocals: vocals ?? mix.vocals }; applyMix(true); push(); },
-    // Over sound only, standby shows anyway; the button then decides what the next video does.
+    // Over sound only, its own screen shows; this button then decides what the next video does.
     black({ on }) { held = on ?? !(audioOnly ? held : blackOn); setBlack(audioOnly || held); },
     standbyHold({ on }) { holdOn = !!on; if (!holdOn) held = false; push(); },
     unhold() { held = false; },
@@ -1067,7 +1072,8 @@
     },
     blackOnEnd({ on }) { blackOnEnd = on; },
     fade({ sec }) { setFade(sec); },
-    standby(s) { setStandby(s); },
+    standby(s) { screens.standby = s; if (!audioScreenUp) setStandby(s); },
+    audioScreen(s) { screens.audio = s; if (audioScreenUp) setStandby(s); },
     audioStandby({ on }) { audioStandby = !!on; plainStandby(); },
     countdown(c) { setCountdown(c.until ? c : null); },
     lyrics({ text }) { setLyrics(text); },

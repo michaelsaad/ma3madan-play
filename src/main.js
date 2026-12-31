@@ -478,7 +478,7 @@ function setMini(on) {
 // ---------- links from outside: ma3madan:// and the clipboard ----------
 // ma3madan://play?url=<link> (or ma3madan://<link>) opens a YouTube link in the app, e.g. from a
 // browser bookmarklet. Copying a link and switching to the app does the same with one click.
-const YT_RE = /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?|shorts\/|live\/|embed\/)|youtu\.be\/)\S+$/i;
+const YT_RE = /^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?|playlist\?|shorts\/|live\/|embed\/)|youtu\.be\/)\S+$|^https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\/[^\s?]+\S*$/i;
 function linkFromProtocol(arg) {
   if (!/^ma3madan:/i.test(arg || '')) return null;
   let rest = arg.replace(/^ma3madan:\/*/i, '');
@@ -635,16 +635,19 @@ function wakeFromTray(state) {
   controlWin.focus();
 }
 
-// Sound only (an MP3, a voice note): by default the audience sees the standby screen. With
-// "Standby screen for sound only" off, the projector (and mirrors) step aside instead, so whatever
+// Sound only (an MP3, a voice note): by default the audience sees the sound files' screen (the
+// standby screen, unless they have one of their own: settings.audioScreen). With it off, the projector (and mirrors) step aside instead, so whatever
 // else is on those screens (slides, the desktop) stays in view. Lyrics or a countdown bring it back.
 // Standby "Off" does the same whenever standby would show: the screens look as if the app is closed.
 function screensShouldHide(state) {
   if (inTray) return true;
   const quiet = mode === 'presenter' && !state.lyrics && !state.countdown;
-  const forAudio = settings.audioStandby === false && state.loaded && state.audioOnly && !state.held;
-  const standbyOff = settings.standby?.kind === 'off' && (!state.loaded || state.black);
-  return quiet && (forAudio || standbyOff);
+  const standbyOff = settings.standby?.kind === 'off';
+  if (state.loaded && state.audioOnly) {
+    const kind = settings.audioScreen?.kind || 'same';
+    return quiet && (settings.audioStandby === false || (kind === 'same' && standbyOff));
+  }
+  return quiet && standbyOff && (!state.loaded || state.black);
 }
 function audioOnlyScreens(state) {
   const hide = screensShouldHide(state);
@@ -696,7 +699,7 @@ ipcMain.on('player-rect', (_e, rect) => {
 ipcMain.on('player-fullscreen', (_e, on) => togglePlayerFullscreen(on));
 
 ipcMain.handle('get-settings', () => ({ ...settings, _selftest: !!process.env.VP_SELFTEST }));
-ipcMain.on('set-setting', (_e, key, value) => { settings[key] = value; saveSettings(); if (key === 'audioStandby' || key === 'standby') audioOnlyScreens(lastState); });
+ipcMain.on('set-setting', (_e, key, value) => { settings[key] = value; saveSettings(); if (['audioStandby', 'audioScreen', 'standby'].includes(key)) audioOnlyScreens(lastState); });
 
 ipcMain.handle('playlist-load', () =>
   readJson(playlistFile(), []).map(({ stems, ...it }) => ({
@@ -724,7 +727,7 @@ ipcMain.handle('thumb-save', (_e, id, bytes) => {
 ipcMain.handle('thumb-fetch', async (_e, id, url) => {
   try {
     const u = new URL(url);
-    if (u.protocol !== 'https:' || !/(^|\.)(ytimg\.com|ggpht\.com|googleusercontent\.com)$/.test(u.hostname)) return null;
+    if (u.protocol !== 'https:' || !/(^|\.)(ytimg\.com|sndcdn\.com|ggpht\.com|googleusercontent\.com)$/.test(u.hostname)) return null;
     const r = await fetch(u);
     if (!r.ok) return null;
     const buf = Buffer.from(await r.arrayBuffer());
@@ -816,14 +819,19 @@ ipcMain.on('download-start', (_e, { id, url, kind }) => {
   youtube.download(id, url, videosDir(), kind, data => controlWin?.webContents.send('download', { id, ...data }));
 });
 ipcMain.on('download-cancel', (_e, id) => youtube.cancelDownload(id));
-ipcMain.handle('stream-resolve', async (_e, url, force) => {
+ipcMain.handle('stream-resolve', async (_e, url, force, play) => {
   if (!webLink(url)) return { ok: false, error: 'bad link' };
-  try { return { ok: true, ...(await youtube.resolveStream(url, force)) }; }
+  try { return { ok: true, ...(await youtube.resolveStream(url, force, play !== false)) }; }
   catch (e) { return { ok: false, error: e.message }; }
 });
-ipcMain.handle('yt-search', async (_e, q) => {
+ipcMain.handle('yt-playlist', async (_e, url) => {
+  if (!webLink(url)) return { ok: false, error: 'bad link' };
+  try { return { ok: true, ...(await youtube.playlist(url)) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('yt-search', async (_e, q, opts) => {
   if (typeof q !== 'string') return { ok: false, error: 'bad words' };
-  try { return { ok: true, list: await youtube.search(q) }; }
+  try { return { ok: true, list: await youtube.search(q, { site: opts?.site, n: opts?.n }) }; }
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('ytdlp-update', async () => { settings.ytdlpCheckedAt = Date.now(); saveSettings(); return youtube.updateYtdlp(); });

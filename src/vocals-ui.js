@@ -98,7 +98,9 @@ function renderVocalJobs() {
   const box = $('vocalJobs');
   if (!box) return;
   renderKaraokeBtn();
-  box.innerHTML = '';
+  redrawJobs(box, () => fillVocalJobs(box)); // control.js
+}
+function fillVocalJobs(box) {
   for (const [id, j] of vocalJobs) {
     const el = document.createElement('div');
     el.className = 'dl' + (j.stage === 'error' ? ' error' : '');

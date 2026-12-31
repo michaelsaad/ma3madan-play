@@ -173,7 +173,7 @@ function renderCheck() {
       <button id="ckRemove">${escapeHtml(t('ckRemoveMissing'))}</button></div>` : ''}
     ${!c.count ? `<p class="ck-good">${escapeHtml(t('ckAllGood'))}</p>` : ''}`;
   $('ckDownload')?.addEventListener('click', () => {
-    for (const it of c.online) startDownload(it.url, 'video', { replaceId: it.id, title: it.title, then: 'all' });
+    for (const it of c.online) startDownload(it.url, 'video', { replaceId: it.id, title: it.title, then: 'all', queued: true });
     renderCheck();
   });
   $('ckRemove')?.addEventListener('click', () => {
@@ -293,9 +293,12 @@ $('lyricsOffBtn').onclick = hideLyrics;
 
 // ---------- standby screen ----------
 async function applyStandby() {
-  const s = settings.standby || { kind: 'black' };
-  const image = s.kind === 'image' && s.image && await api.fileExists(s.image) ? await api.fileUrl(s.image) : null;
-  cmd('standby', { kind: s.kind, image, text: s.text || '' });
+  const send = async (name, s) => {
+    const image = s.kind === 'image' && s.image && await api.fileExists(s.image) ? await api.fileUrl(s.image) : null;
+    cmd(name, { kind: s.kind, image, text: s.text || '' });
+  };
+  await send('standby', settings.standby || { kind: 'black' });
+  await send('audioScreen', audioScreen()); // sound files: their own, or the same
   renderAudioBadge();
 }
 
@@ -370,11 +373,26 @@ function showCountdown() {
 $('countdownBtn').onclick = showCountdown;
 
 // ---------- settings ----------
+// key: 'standby', or 'audioScreen' (what sound files show; kind 'same' = the standby screen).
+function setScreen(key, change) {
+  settings[key] = { ...(settings[key] || {}), ...change };
+  api.setSetting(key, settings[key]);
+  applyStandby();
+}
 function showSettings() {
   const s = settings;
   const seg = (k, opts, cur) => `<div class="seg" data-k="${k}">${opts.map(([v, label]) => `<button data-v="${escapeHtml(v)}" class="${String(v) === String(cur) ? 'on' : ''}">${escapeHtml(label)}</button>`).join('')}</div>`;
   const sw = (k, on, label, hint) => `<label class="sw-row"><span><b>${escapeHtml(label)}</b>${hint ? `<small>${escapeHtml(hint)}</small>` : ''}</span><input type="checkbox" class="switch" data-k="${k}" ${on ? 'checked' : ''}></label>`;
-  const sb = s.standby || { kind: 'black' };
+  // The standby screen and the sound files' screen are picked the same way: a picture, a video, a text.
+  const screenRows = (k, cur) => `
+        <div class="set-sub" data-row="${k}-image" ${cur.kind === 'image' ? '' : 'hidden'}>
+          <span class="muted" dir="auto">${escapeHtml(cur.image ? cur.image.split(/[\\/]/).pop() : t('sbNoImage'))}</span>
+          <button class="small-btn" data-pick="${k}"><svg><use href="#i-image"/></svg>${escapeHtml(t('fChoose'))}</button>
+        </div>
+        <div class="set-sub" data-row="${k}-text" ${cur.kind === 'text' ? '' : 'hidden'}>
+          <textarea data-text="${k}" dir="auto" rows="2" placeholder="${escapeHtml(t('sbTextPh'))}">${escapeHtml(cur.text || '')}</textarea>
+        </div>`;
+  const sb = s.standby || { kind: 'black' }, as = s.audioScreen || { kind: 'same' };
   openModal(`
     <h2><svg class="h-ico"><use href="#i-gear"/></svg>${escapeHtml(t('settings'))}</h2>
     <div class="set-body">
@@ -385,18 +403,14 @@ function showSettings() {
       <section><h3>${escapeHtml(t('sPresenting'))}</h3>
         <div class="set-row"><span>${escapeHtml(t('sFade'))}<small>${escapeHtml(t('sFadeHint'))}</small></span>${seg('fade', [[0, t('off')], [0.5, '0.5 s'], [1, '1 s'], [2, '2 s']], s.fadeSec ?? 1)}</div>
         <div class="set-row"><span>${escapeHtml(t('sStandby'))}<small>${escapeHtml(t('sStandbyHint'))}</small></span>${seg('standby', [['black', t('sbBlack')], ['image', t('sbImage')], ['text', t('sbText')], ['off', t('sbOff')]], sb.kind)}</div>
-        <div id="sbOffRow" class="set-sub muted" ${sb.kind === 'off' ? '' : 'hidden'}>${escapeHtml(t('sbOffHint'))}</div>
-        <div id="sbImageRow" class="set-sub" ${sb.kind === 'image' ? '' : 'hidden'}>
-          <span id="sbImageName" class="muted" dir="auto">${escapeHtml(sb.image ? sb.image.split(/[\\/]/).pop() : t('sbNoImage'))}</span>
-          <button id="sbImagePick" class="small-btn"><svg><use href="#i-image"/></svg>${escapeHtml(t('fChoose'))}</button>
-        </div>
-        <div id="sbTextRow" class="set-sub" ${sb.kind === 'text' ? '' : 'hidden'}>
-          <textarea id="sbText" dir="auto" rows="2" placeholder="${escapeHtml(t('sbTextPh'))}">${escapeHtml(sb.text || '')}</textarea>
-        </div>
+        <div data-row="standby-off" class="set-sub muted" ${sb.kind === 'off' ? '' : 'hidden'}>${escapeHtml(t('sbOffHint'))}</div>
+        ${screenRows('standby', sb)}
+        ${sw('audioStandby', s.audioStandby !== false, t('sAudioStandby'), t('sAudioStandbyHint'))}
+        <div class="set-row"><span>${escapeHtml(t('sAudioScreen'))}</span>${seg('audioScreen', [['same', t('asSame')], ['black', t('sbBlack')], ['image', t('sbImage')], ['text', t('sbText')]], as.kind)}</div>
+        ${screenRows('audioScreen', as)}
         ${sw('evenVolume', s.evenVolume !== false, t('sEven'), t('sEvenHint'))}
         <div class="set-row"><span>${escapeHtml(t('sSoftEnd'))}<small>${escapeHtml(t('sSoftEndHint'))}</small></span>${seg('softEnd', [[3, '3 s'], [5, '5 s'], [8, '8 s']], softEndSec())}</div>
         ${sw('standbyHold', s.standbyHold !== false, t('sStandbyHold'), t('sStandbyHoldHint'))}
-        ${sw('audioStandby', s.audioStandby !== false, t('sAudioStandby'), t('sAudioStandbyHint'))}
         ${sw('phoneSound', !!s.phoneSound, t('sPhoneSound'), t('sPhoneSoundHint'))}
         ${sw('resume', s.resume !== false, t('sResume'), t('sResumeHint'))}
       </section>
@@ -422,21 +436,22 @@ function showSettings() {
     else if (g.dataset.k === 'lang') { setLang(v); showSettings(); }
     else if (g.dataset.k === 'softEnd') { settings.softEndSec = Number(v); api.setSetting('softEndSec', Number(v)); pushRemote(); }
     else if (g.dataset.k === 'fade') { settings.fadeSec = Number(v); api.setSetting('fadeSec', Number(v)); cmd('fade', { sec: Number(v) }); }
-    else if (g.dataset.k === 'standby') {
-      settings.standby = { ...(settings.standby || {}), kind: v }; api.setSetting('standby', settings.standby); applyStandby();
-      $('sbImageRow').hidden = v !== 'image'; $('sbTextRow').hidden = v !== 'text'; $('sbOffRow').hidden = v !== 'off'; renderStatus();
-      if (v === 'image' && !settings.standby.image) $('sbImagePick').click();
+    else if (g.dataset.k === 'standby' || g.dataset.k === 'audioScreen') {
+      const k = g.dataset.k;
+      setScreen(k, { kind: v });
+      for (const kind of ['image', 'text', 'off']) { const row = box.querySelector(`[data-row="${k}-${kind}"]`); if (row) row.hidden = v !== kind; }
+      renderStatus();
+      if (v === 'image' && !settings[k].image) box.querySelector(`[data-pick="${k}"]`).click();
     }
   };
   for (const c of box.querySelectorAll('.switch')) c.onchange = () => { settings[c.dataset.k] = c.checked; api.setSetting(c.dataset.k, c.checked); if (c.dataset.k === 'evenVolume') cmd('even', { on: c.checked }); if (c.dataset.k === 'standbyHold') cmd('standbyHold', { on: c.checked }); if (c.dataset.k === 'phoneSound' && !c.checked) { cmd('phoneSound', { op: 'off' }); api.soundStop(); } if (c.dataset.k === 'audioStandby') setAudioStandby(c.checked); pushRemote(); };
-  $('sbImagePick').onclick = async () => {
+  for (const b of box.querySelectorAll('[data-pick]')) b.onclick = async () => {
     const p = await api.pickImage(t('sbImage'));
     if (!p) return;
-    settings.standby = { ...(settings.standby || {}), kind: 'image', image: p }; api.setSetting('standby', settings.standby);
-    $('sbImageName').textContent = p.split(/[\\/]/).pop();
-    applyStandby();
+    setScreen(b.dataset.pick, { kind: 'image', image: p });
+    b.previousElementSibling.textContent = p.split(/[\\/]/).pop();
   };
-  $('sbText').oninput = e => { settings.standby = { ...(settings.standby || {}), kind: 'text', text: e.target.value }; api.setSetting('standby', settings.standby); applyStandby(); };
+  for (const a of box.querySelectorAll('[data-text]')) a.oninput = () => setScreen(a.dataset.text, { kind: 'text', text: a.value });
   $('ytUpdateBtn').onclick = async () => {
     const b = $('ytUpdateBtn');
     b.disabled = true; b.textContent = t('updating');
@@ -679,11 +694,12 @@ async function remoteCommand(c) {
     case 'link': {
       const url = String(c.url || '').trim();
       if (!/^https?:\/\/\S+$/i.test(url) || url.length > 500) break;
-      if (c.mode === 'video' || c.mode === 'mp3') startDownload(url, c.mode);
+      if (isPlaylistPage(url)) wholePlaylist(url, c.mode === 'video' || c.mode === 'mp3' ? c.mode : 'stream');
+      else if (c.mode === 'video' || c.mode === 'mp3') startDownload(url, c.mode);
       else addStream(url, { play: c.mode !== 'add' });
       break;
     }
-    case 'cancelDownload': if (downloads.has(c.id)) api.downloadCancel(c.id); break;
+    case 'cancelDownload': cancelDownload(c.id); break;
     case 'openList': if (c.id == null || lists.some(l => l.id === c.id)) openList(c.id ?? null); break;
     // Seconds, a message, a look and sound on/off from the phone (older phone apps send minutes only).
     case 'countdown': {
@@ -722,10 +738,11 @@ async function remoteCommand(c) {
   pushRemote();
 }
 
-// "Standby screen for sound only" (main.js hides the projector for sound when it's off).
+// The sound files' screen on or off (main.js hides the projector for sound when it's off).
 function setAudioStandby(on) {
   settings.audioStandby = on; api.setSetting('audioStandby', on);
   cmd('audioStandby', { on });
+  $('audioScreenBtn').classList.toggle('on', on);
   renderAudioBadge();
   pushRemote();
 }
@@ -787,7 +804,7 @@ api.onClipboardLink(url => {
 });
 const hideClip = () => { $('clipBanner').hidden = true; clipUrl = null; };
 $('clipPlay').onclick = () => { const u = clipUrl; hideClip(); if (u) addStream(u, { play: true }); };
-$('clipDl').onclick = e => { const u = clipUrl; downloadMenu(e.currentTarget, () => { hideClip(); return u; }); };
+$('clipDl').onclick = e => { const u = clipUrl; downloadMenu(e.currentTarget, () => { hideClip(); return u; }, u); };
 $('clipClose').onclick = hideClip;
 function openLink(url) { addStream(url, { play: true }); }
 api.onOpenLink(openLink);

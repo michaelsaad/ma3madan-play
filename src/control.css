@@ -161,7 +161,41 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px;
 .yt input { flex: 1; min-width: 0; }
 .yt-ico { color: #ff3b3b; width: 26px; height: 26px; }
 .side-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.downloads { display: flex; flex-direction: column; gap: 6px; }
+/* Many at once: they scroll in their own part, and the list under them keeps its place. */
+.downloads { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; max-height: 36%; overflow-y: auto; }
+.downloads:not(:empty) { min-height: 72px; }
+.downloads > .dl { flex: none; }
+.dl-head { flex: none; position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; background: var(--panel); padding: 2px 2px 4px; font-size: 12.5px; }
+.dl-head button { padding: 3px 10px; font-size: 12px; color: var(--muted); }
+
+/* A YouTube playlist: tick its videos */
+.pl-list { max-height: min(46vh, 420px); overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.pl-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 12px; cursor: pointer; }
+.pl-list .pl-row:hover { background: var(--hover); }
+.pl-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+.pl-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row small { color: var(--muted); }
+.pl-actions { flex-wrap: wrap; }
+
+/* Search in YouTube and SoundCloud */
+.modal-box.find { width: min(860px, calc(100vw - 32px)); height: min(720px, calc(100vh - 40px)); overflow: hidden; display: flex; flex-direction: column; }
+.find-bar { display: flex; gap: 8px; align-items: center; }
+.find-bar input { flex: 1; min-width: 0; font-size: 15px; padding: 9px 12px; }
+.find-body { flex: 1; min-height: 0; overflow-y: auto; }
+.find-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.find-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.find-pic { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; background: #000; }
+.find-pic img { width: 100%; height: 100%; object-fit: cover; }
+.find-pic i { position: absolute; bottom: 6px; right: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(0,0,0,.8); color: #fff; font: 600 12px "Segoe UI", sans-serif; }
+.find-pic svg { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; color: #fff; opacity: 0; transition: opacity .15s; filter: drop-shadow(0 1px 4px #000); }
+.find-pic:hover svg, .find-pic:focus-visible svg { opacity: 1; }
+.find-name { font-weight: 600; font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.find-foot { display: flex; align-items: center; gap: 4px; margin-top: auto; }
+.find-foot small { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-foot button { width: 32px; height: 32px; padding: 0; }
+.find-foot button.on { color: var(--ok); }
+.find-more { display: block; margin: 14px auto 4px; }
+.pl-actions button:disabled { opacity: .5; cursor: default; }
 .dl { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 .dl-top { display: flex; align-items: center; gap: 8px; }
 .dl-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -213,7 +247,7 @@ body.dragging .drop-zone { display: grid; }
 
 /* pop-up menu */
 .menu {
-  position: fixed; z-index: 30; min-width: 210px; padding: 6px; border-radius: 10px;
+  position: fixed; z-index: 45; min-width: 210px; padding: 6px; border-radius: 10px;
   background: var(--menu-bg); border: 1px solid var(--line); box-shadow: 0 10px 30px var(--shadow);
   display: flex; flex-direction: column;
 }
@@ -748,6 +782,7 @@ body.mini .transport .grp button.big svg { width: 18px; height: 18px; }
   .f-row { grid-template-columns: 1fr; }
   .f-hint { margin: 0; }
 }
+.playlist { min-height: 110px; }
 .playlist:empty { display: none; }
 .empty-list { flex: none; }
 /* Standby on: a calm dark highlight (red is kept for "on screen") */

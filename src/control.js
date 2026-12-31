@@ -398,13 +398,16 @@ function addPaths(paths) {
 }
 
 const AUDIO_RE = /\.(mp3|m4a|wav|aac|ogg|oga|opus|flac|weba)$/i;
-const isAudio = it => it.source !== 'stream' && AUDIO_RE.test(it.path);
+// sound: a SoundCloud track, online or downloaded.
+const isAudio = it => (it.source === 'stream' ? !!it.sound : AUDIO_RE.test(it.path));
+const isSoundCloud = url => /^https?:\/\/(?:[\w-]+\.)?soundcloud\.com\//i.test(url || '');
+const linkError = e => (e === 'LIVE' ? t('liveNotSupported') : e === 'PROTECTED' ? t('scProtected') : t('streamFailed', { e }));
 const lyricSlides = it => (it?.lyrics || '').replace(/\r/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
 
 function itemSub(it) {
   if (it.loading) return escapeHtml(t('loading'));
   if (it.missing) return escapeHtml(t('fileMissing'));
-  const kind = it.source === 'stream' ? t('streamOnline') : it.source === 'youtube' ? t('youtube') : '';
+  const kind = it.source === 'stream' ? t(it.sound ? 'soundOnline' : 'streamOnline') : it.source === 'youtube' ? (it.sound ? 'SoundCloud' : t('youtube')) : '';
   const bits = [kind, isAudio(it) ? t('audioLabel') : '', it.stems && it.stemsOn ? t('karaokeLabel') : ''].filter(Boolean).map(escapeHtml);
   const tags = [];
   if (it.trim && (it.trim.start || it.trim.end)) tags.push(`<i class="tag" title="${escapeHtml(t('trimmed'))}" dir="ltr">${fmt(it.trim.start || 0)}–${it.trim.end ? fmt(it.trim.end) : fmt(it.duration)}</i>`);
@@ -627,11 +630,12 @@ async function playItem(it, { autoplay = true, force = false, startAt = null } =
     it.loading = true; renderList();
     const r = await api.resolveStream(it.url, force);
     it.loading = false;
-    if (!r.ok) { renderList(); toast(r.error === 'LIVE' ? t('liveNotSupported') : t('streamFailed', { e: r.error })); return; }
+    if (!r.ok) { renderList(); toast(linkError(r.error)); return; }
     if (it.title !== r.title || it.duration !== r.duration) { it.title = r.title; it.duration = r.duration; save(); }
     if (!it.thumbUrl && r.thumbnail) api.thumbFetch(it.id, r.thumbnail).then(u => { if (u) { it.thumbUrl = u; renderList(); } });
     if (playingId !== it.id) return; // something else was started meanwhile
-    src = { path: it.path, ladder: r.ladder, quality: settings.streamQuality || 'auto', speed: await api.streamSpeed() };
+    if (r.file) src = { path: it.path, url: await api.fileUrl(r.file) }; // SoundCloud
+    else src = { path: it.path, ladder: r.ladder, quality: settings.streamQuality || 'auto', speed: await api.streamSpeed() };
   } else {
     src = { path: it.path, url: await api.fileUrl(it.path), audioUrl: it.audioPath ? await api.fileUrl(it.audioPath) : null };
     if (it.stems && it.stemsOn) {
@@ -815,10 +819,13 @@ $('resumeChip').onclick = () => {
 };
 
 // What the audience sees right now, in a word, next to the title.
-// Is the standby button on? (Sound only always shows standby: there it means "stay for the next video".)
+// Is the standby button on? (Sound files have their own screen and button: there it means "stay for the next video".)
 const standbyOn = () => (out.audioOnly ? !!out.held : !!out.black);
 const toggleStandby = () => cmd('black', { on: !standbyOn() });
-const standbyIsOff = () => settings.standby?.kind === 'off' && modeState.mode === 'presenter';
+// What sound files show: their own screen, or the standby one (the default).
+const audioScreen = () => { const a = settings.audioScreen; return a && a.kind !== 'same' ? a : settings.standby || { kind: 'black' }; };
+const audioScreenOn = () => settings.audioStandby !== false;
+const standbyIsOff = () => (out.loaded && out.audioOnly ? audioScreen() : settings.standby)?.kind === 'off' && modeState.mode === 'presenter';
 function renderStatus() {
   const pill = $('statusPill');
   let cls, text;
@@ -854,9 +861,9 @@ function renderEmptyState() {
 $('esAdd').onclick = () => $('addFilesBtn').click();
 $('esPaste').onclick = () => { if (settings.sidebarHidden) toggleSide(); $('ytUrl').focus(); };
 
-// Sound only: in this window the standby screen itself shows; with it off (or plain black), a note.
+// Sound only: in this window its screen itself shows; with it off (or plain black), a note.
 function renderAudioBadge() {
-  const s = settings.standby || {}, shows = settings.audioStandby !== false || !!out.held;
+  const s = audioScreen(), shows = audioScreenOn();
   const picture = shows && ((s.kind === 'image' && s.image) || (s.kind === 'text' && s.text));
   $('audioBadge').hidden = !(out.loaded && out.audioOnly) || (modeState.mode === 'player' && !!picture);
   $('audioBadge').querySelector('span').textContent = t(shows && s.kind !== 'off' ? 'audioOnly' : 'audioOnlyOff');
@@ -873,6 +880,7 @@ function renderState() {
   $('tDur').textContent = fmt(out.duration);
   renderVolume(out.volume, out.muted);
   $('blackBtn').classList.toggle('on', standbyOn());
+  $('audioScreenBtn').classList.toggle('on', audioScreenOn());
   $('freezeBtn').classList.toggle('on', !!out.frozen);
   $('countdownBtn').classList.toggle('on', !!out.countdown);
   $('frozenBadge').hidden = !out.frozen;
@@ -1130,6 +1138,7 @@ $('backBtn').onclick = () => cmd('seekBy', { d: -10 });
 $('fwdBtn').onclick = () => cmd('seekBy', { d: 10 });
 $('stopBtn').onclick = () => cmd('stop');
 $('blackBtn').onclick = toggleStandby;
+$('audioScreenBtn').onclick = () => setAudioStandby(!audioScreenOn()); // features.js
 $('muteBtn').onclick = toggleMute;
 $('vol').addEventListener('input', e => setVolume(e.target.value / 100));
 $('vol').addEventListener('change', e => e.target.blur());
@@ -1153,19 +1162,20 @@ $('folderBtn').onclick = () => api.openVideosFolder();
 
 // ---------- YouTube ----------
 async function addStream(url, { play = false } = {}) {
+  if (isPlaylistPage(url)) { showPlaylist(url); return null; } // playlist.js
   const existing = items.find(x => x.url === url);
   if (existing) {
     addToActiveList([existing.id]); selectedId = existing.id; renderList();
     if (play) playItem(existing); else toast(t('alreadyInList'));
     return existing;
   }
-  const it = { id: uid(), source: 'stream', url, path: url, title: url, loading: true };
+  const it = { id: uid(), source: 'stream', url, path: url, title: url, loading: true, ...(isSoundCloud(url) ? { sound: true } : {}) };
   items.push(it); selectedId = it.id; addToActiveList([it.id]); renderList();
-  const r = await api.resolveStream(url);
+  const r = await api.resolveStream(url, false, false);
   it.loading = false;
   if (!r.ok) {
     items = items.filter(x => x !== it); forgetInLists(it.id); renderList();
-    toast(r.error === 'LIVE' ? t('liveNotSupported') : t('streamFailed', { e: r.error }));
+    toast(linkError(r.error));
     return null;
   }
   it.title = r.title; it.duration = r.duration;
@@ -1177,16 +1187,50 @@ async function addStream(url, { play = false } = {}) {
 
 // kind: 'video' or 'mp3'. replaceId turns a stream item into the downloaded file in place;
 // afterId puts the new file right after an item (an MP3 next to its video).
-function startDownload(url, kind, { replaceId, afterId, title, then } = {}) {
+// queued: one of many; three run at a time and the rest wait their turn. added: the list item was
+// only put there for this download, so cancelling takes it out again.
+const MANY_AT_ONCE = 3;
+function startDownload(url, kind, { replaceId, afterId, title, then, queued, added } = {}) {
   const id = uid();
-  downloads.set(id, { url, kind, replaceId, afterId, then, title: title || url, status: 'starting', percent: 0 });
-  api.downloadStart(id, url, kind);
+  if (isSoundCloud(url)) kind = 'mp3'; // there is no picture
+  downloads.set(id, { url, kind, replaceId, afterId, then, queued, added, title: title || url, status: queued ? 'waiting' : 'starting', percent: 0 });
+  if (queued) nextDownloads(); else api.downloadStart(id, url, kind);
+  renderDownloads();
+}
+function nextDownloads() {
+  const many = [...downloads].filter(([, d]) => d.queued);
+  let running = many.filter(([, d]) => d.status !== 'waiting' && d.status !== 'error').length;
+  for (const [id, d] of many) {
+    if (running >= MANY_AT_ONCE) break;
+    if (d.status !== 'waiting') continue;
+    d.status = 'starting'; running++;
+    api.downloadStart(id, d.url, d.kind);
+  }
+}
+function cancelDownload(id) {
+  const d = downloads.get(id);
+  if (!d) return;
+  if (d.status === 'waiting') { downloadCanceled(id, d); renderDownloads(); }
+  else if (d.status === 'error') { downloads.delete(id); renderDownloads(); }
+  else api.downloadCancel(id);
+}
+function downloadCanceled(id, d) {
+  downloads.delete(id);
+  if (d.added && d.replaceId !== playingId && items.some(x => x.id === d.replaceId && x.source === 'stream')) {
+    items = items.filter(x => x.id !== d.replaceId); forgetInLists(d.replaceId); save(); renderList();
+  }
+}
+function cancelAllDownloads() {
+  // The waiting ones first, so none of them starts as the running ones stop.
+  for (const [id, d] of [...downloads]) if (d.status === 'waiting') downloadCanceled(id, d);
+  for (const id of [...downloads.keys()]) cancelDownload(id);
   renderDownloads();
 }
 
 function takeLink() {
   const url = $('ytUrl').value.trim();
-  if (!/^https?:\/\//i.test(url)) { toast(t('invalidLink')); return null; }
+  // Words, not a link: look for them (find.js).
+  if (!/^https?:\/\//i.test(url)) { $('ytUrl').value = ''; showFind(url); return null; }
   $('ytUrl').value = '';
   $('ytUrl').blur();
   return url;
@@ -1196,9 +1240,11 @@ $('ytForm').addEventListener('submit', e => {
   e.preventDefault();
   if (e.submitter?.id === 'downloadBtn') return; // opens its menu instead
   const url = takeLink();
-  if (url) addStream(url);
+  if (url) playlistOf(url) ? showPlaylist(url) : addStream(url);
 });
-function downloadMenu(anchor, getUrl) {
+function downloadMenu(anchor, getUrl, link) {
+  if (isSoundCloud(link) && !playlistOf(link)) { const url = getUrl(); if (url) startDownload(url, 'mp3'); return; }
+  if (playlistOf(link)) { const url = getUrl(); if (url) showPlaylist(url); return; }
   const r = anchor.getBoundingClientRect();
   showMenu(r.left, r.bottom + 4, [
     { label: t('downloadVideoOpt'), icon: 'i-download', action: () => { const url = getUrl(); if (url) startDownload(url, 'video'); } },
@@ -1207,8 +1253,8 @@ function downloadMenu(anchor, getUrl) {
 }
 $('downloadBtn').addEventListener('click', e => {
   e.preventDefault();
-  if (!/^https?:\/\//i.test($('ytUrl').value.trim())) { toast(t('invalidLink')); return; }
-  downloadMenu(e.currentTarget, takeLink);
+  if (!/^https?:\/\//i.test($('ytUrl').value.trim())) { takeLink(); return; }
+  downloadMenu(e.currentTarget, takeLink, $('ytUrl').value.trim());
 });
 
 api.onDownload(d => {
@@ -1217,7 +1263,7 @@ api.onDownload(d => {
   Object.assign(cur, d);
   if (d.status === 'done') {
     downloads.delete(d.id);
-    const file = { title: d.title, path: d.path, audioPath: d.audioPath, source: 'youtube', url: cur.url };
+    const file = { title: d.title, path: d.path, audioPath: d.audioPath, source: 'youtube', url: cur.url, ...(isSoundCloud(cur.url) ? { sound: true } : {}) };
     const at = items.findIndex(x => x.id === (cur.replaceId || cur.afterId));
     if (cur.replaceId && at >= 0) {
       // Same item, now a file: it keeps its id, its place in lists, thumbnail and settings.
@@ -1233,7 +1279,8 @@ api.onDownload(d => {
     // "Remove vocals" on an online video downloads it first, then carries on here.
     if (cur.then === 'vocals') { const it = items.find(x => x.id === cur.replaceId) || items.find(x => x.path === d.path); if (it) removeVocals(it); }
   }
-  if (d.status === 'canceled') downloads.delete(d.id);
+  if (d.status === 'canceled') downloadCanceled(d.id, cur);
+  if (cur.queued && ['done', 'canceled', 'error'].includes(d.status)) nextDownloads();
   renderDownloads();
   if (cur.then === 'all') renderCheck?.(); // features.js: "Download all" in the list check
 });
@@ -1246,10 +1293,27 @@ api.onToolSetup(({ tool, progress }) => {
   renderDownloads();
 });
 
+// Redraws a list of jobs: its scroll place stays, and it waits while a button in it is held down
+// (progress comes several times a second, and a redraw mid-click would lose the click).
+let jobsPressed = false;
+addEventListener('pointerdown', e => { jobsPressed = !!e.target.closest?.('.downloads button'); }, true);
+for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => {
+  if (jobsPressed) setTimeout(() => { jobsPressed = false; renderDownloads(); renderVocalJobs?.(); }, 0);
+}, true);
+function redrawJobs(box, fill) {
+  if (jobsPressed) return;
+  const top = box.scrollTop;
+  box.innerHTML = '';
+  fill();
+  box.scrollTop = top;
+}
+
 function renderDownloads() {
   pushRemote();
   const box = $('downloads');
-  box.innerHTML = '';
+  redrawJobs(box, () => fillDownloads(box));
+}
+function fillDownloads(box) {
   for (const [tool, p] of toolSetup) {
     const keys = { ffmpeg: 'mp3Setup', engine: 'engineSetup', model: 'modelSetup' };
     const el = document.createElement('div');
@@ -1258,22 +1322,26 @@ function renderDownloads() {
       <div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div>`;
     box.appendChild(el);
   }
+  if (downloads.size > 3) {
+    const head = document.createElement('div');
+    head.className = 'dl-head';
+    head.innerHTML = `<b>${escapeHtml(t('dlCount', { n: downloads.size }))}</b><button>${escapeHtml(t('dlCancelAll'))}</button>`;
+    head.querySelector('button').onclick = cancelAllDownloads;
+    box.appendChild(head);
+  }
   for (const [id, d] of downloads) {
     const el = document.createElement('div');
     el.className = 'dl' + (d.status === 'error' ? ' error' : '');
-    const meta = d.status === 'error' ? escapeHtml(t('dlFailed', { e: d.error || '' }))
+    const meta = d.status === 'error' ? escapeHtml(d.error === 'PROTECTED' ? t('scProtected') : t('dlFailed', { e: d.error || '' }))
       : d.status === 'downloading' ? `${d.percent.toFixed(1)}%  ·  ${escapeHtml(d.speed || '')}  ·  ${escapeHtml(d.eta || '')}`
-      : escapeHtml(t('preparing'));
+      : escapeHtml(t(d.status === 'waiting' ? 'dlWaiting' : 'preparing'));
     el.innerHTML = `
       <div class="dl-top"><svg class="yt-ico" style="width:18px;height:18px"><use href="#i-yt"/></svg>
         <span class="dl-title" dir="auto">${escapeHtml(d.title)}</span>
         <button title="${escapeHtml(d.status === 'error' ? t('remove') : t('cancel'))}"><svg><use href="#i-x"/></svg></button></div>
       ${d.status === 'error' ? '' : `<div class="bar"><i style="width:${d.percent || 0}%"></i></div>`}
       <div class="dl-meta">${meta}</div>`;
-    el.querySelector('button').onclick = () => {
-      if (d.status === 'error') { downloads.delete(id); renderDownloads(); }
-      else api.downloadCancel(id);
-    };
+    el.querySelector('button').onclick = () => cancelDownload(id);
     box.appendChild(el);
   }
 }
@@ -1396,7 +1464,7 @@ window.addEventListener('drop', e => {
   const text = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain');
   const files = [...e.dataTransfer.files].map(f => api.pathForFile(f)).filter(Boolean);
   if (files.length) addPaths(files);
-  else if (/youtu/.test(text)) { $('ytUrl').value = text.trim(); $('ytUrl').focus(); }
+  else if (/youtu|soundcloud\.com/.test(text)) { $('ytUrl').value = text.trim(); $('ytUrl').focus(); }
 });
 
 // ---------- phone remote: the state the phone shows ----------
